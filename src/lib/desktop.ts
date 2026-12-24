@@ -19,7 +19,9 @@ declare global {
 export interface UpdateInfo { current: string; version: string; notes: string[]; size: number; auto: boolean; error?: undefined }
 type UpdateCheck = UpdateInfo | { current: string; version?: null; error?: boolean };
 
-const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+const CHECK_EVERY_MS = 60 * 60 * 1000;
+// Coming back to the window checks too, but not on every switch between apps.
+const CHECK_AGAIN_MS = 10 * 60 * 1000;
 
 export const useUpdate = create<{
   current: string;
@@ -49,6 +51,10 @@ export async function checkForUpdate() {
 
 if (window.desktop) {
   document.documentElement.classList.add('desktop');
-  checkForUpdate();
-  setInterval(checkForUpdate, CHECK_EVERY_MS);
+  let last = 0;
+  const check = () => { last = Date.now(); checkForUpdate(); };
+  check();
+  setInterval(check, CHECK_EVERY_MS);
+  window.addEventListener('online', check);
+  window.addEventListener('focus', () => { if (Date.now() - last >= CHECK_AGAIN_MS) check(); });
 }
