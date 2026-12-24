@@ -174,13 +174,6 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <input type="checkbox" role="switch" checked={settings.quote} onChange={e => update({ quote: e.target.checked })} className="switch" />
         </label>
 
-        {window.desktop && (
-          <label className="flex items-center justify-between mb-7 text-sm cursor-pointer">
-            <span className="font-medium">Running rabbit</span>
-            <input type="checkbox" role="switch" checked={settings.rabbit} onChange={e => update({ rabbit: e.target.checked })} className="switch" />
-          </label>
-        )}
-
         <InstallApp />
         <Updates />
 

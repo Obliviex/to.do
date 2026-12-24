@@ -6,13 +6,10 @@ import { PomodoroTimer } from './components/PomodoroTimer';
 import { WritingMode } from './components/WritingMode';
 import { PrivateView } from './components/PrivateView';
 import { UpdateDialog } from './components/UpdateDialog';
-import { Rabbit } from './components/Rabbit';
-import { useSettings } from './store/settings';
 import { useTodoStore } from './store/store';
 
 function App() {
   const { loadTasks, loadLists, currentView, timerMode } = useTodoStore();
-  const showRabbit = useSettings(state => state.rabbit);
 
   useEffect(() => {
     loadTasks();
@@ -55,7 +52,6 @@ function App() {
           </aside>
         )}
       </main>
-      {window.desktop && showRabbit && currentView !== 'writing' && <Rabbit />}
       <UpdateDialog />
     </div>
   );
