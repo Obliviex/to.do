@@ -40,6 +40,8 @@ export interface Settings {
   size: number;
   corners: (typeof CORNERS)[number]['id'];
   glass: boolean;
+  quote: boolean;
+  rabbit: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -50,6 +52,8 @@ const DEFAULTS: Settings = {
   size: 16,
   corners: 'soft',
   glass: true,
+  quote: true,
+  rabbit: true,
 };
 
 const STORAGE_KEY = 'todo-settings';

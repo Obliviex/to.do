@@ -2,8 +2,11 @@ import { useState } from 'react';
 import type React from 'react';
 import { Plus, Search, SortAsc, Check, X, Pencil, Trash2, Minus } from 'lucide-react';
 import { useTodoStore } from '../store/store';
+import { useSettings } from '../store/settings';
+import { DailyQuote } from './DailyQuote';
 
 export function TaskList() {
+  const showQuote = useSettings(state => state.quote);
   const { 
     tasks, 
     lists, 
@@ -142,6 +145,8 @@ export function TaskList() {
           )}
         </div>
       </div>
+
+      {currentView === 'home' && showQuote && <DailyQuote />}
 
       {/* Search and Sort */}
       <div className="flex gap-3 mb-6 flex-col sm:flex-row">
