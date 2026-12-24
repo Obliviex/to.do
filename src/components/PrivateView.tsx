@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Check, Fingerprint, Lock, Pencil, Plus, Trash2, X } from 'lucide-react';
-import { useTodoStore } from '../store/store';
 import {
   MIN_PASSWORD_LENGTH, createVault, deletePrivateTask, enableTouchId, getVaultStatus,
   isEncryptionAvailable, isTouchIdAvailable, loadPrivateTasks, savePrivateTask,
@@ -15,20 +14,6 @@ const IDLE_LOCK_MS = 5 * 60 * 1000;
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 const PRIORITY_COLOR = { high: 'bg-red-500', medium: 'bg-yellow-500', low: 'bg-green-500' };
 
-function useStyles() {
-  const darkMode = useTodoStore(state => state.darkMode);
-  return {
-    muted: darkMode ? 'text-dark-text-muted' : 'text-text-muted',
-    card: darkMode ? 'bg-dark-card border-dark-border' : 'bg-card border-border',
-    input: `${darkMode
-      ? 'bg-dark-card border-dark-border text-dark-text placeholder:text-dark-text-muted'
-      : 'bg-card border-border text-text placeholder:text-text-muted'} border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-accent`,
-    iconButton: `p-2 rounded transition-colors ${darkMode
-      ? 'text-dark-text-muted hover:text-dark-text hover:bg-dark-background-dark'
-      : 'text-text-muted hover:text-text hover:bg-background'}`,
-  };
-}
-
 function errorMessage(error: unknown) {
   if (error instanceof DOMException && error.name === 'NotAllowedError') return 'Touch ID was cancelled.';
   return error instanceof Error ? error.message : 'Something went wrong. Try again.';
@@ -40,7 +25,7 @@ export function PrivateView() {
   const lock = useCallback(() => setKey(null), []);
 
   return (
-    <div className="flex-1 p-4 lg:p-6 pt-16 lg:pt-6">
+    <div className="w-full max-w-4xl mx-auto pt-14 lg:pt-4">
       {!isEncryptionAvailable()
         ? <p className="text-sm">The private tab needs a secure (https) connection.</p>
         : key
@@ -51,7 +36,6 @@ export function PrivateView() {
 }
 
 function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
-  const styles = useStyles();
   const [status, setStatus] = useState<{ exists: boolean; touchId: boolean } | null>(null);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -89,14 +73,14 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
   };
 
   return (
-    <div className={`${styles.card} border rounded-card max-w-sm mx-auto mt-16 p-8 text-center`}>
+    <div className="glass rounded-card max-w-sm mx-auto mt-16 p-8 text-center">
       <div className="w-12 h-12 mx-auto mb-4 bg-accent/10 text-accent rounded-lg flex items-center justify-center">
         <Lock size={22} />
       </div>
       <h1 className="text-2xl font-bold mb-2">Private</h1>
       {status && (
         <>
-          <p className={`${styles.muted} text-sm mb-6`}>
+          <p className="text-text-muted text-sm mb-6">
             {status.exists
               ? 'Unlock to see your private tasks.'
               : "Choose a password. It can't be recovered, so keep it somewhere safe."}
@@ -105,7 +89,7 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
             <button
               onClick={() => unlock(unlockWithTouchId)}
               disabled={busy}
-              className="w-full mb-4 px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 justify-center font-medium disabled:opacity-60"
+              className="w-full mb-4 px-6 py-3 bg-accent text-on-accent rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 justify-center font-medium disabled:opacity-60"
             >
               <Fingerprint size={18} /> Unlock with Touch ID
             </button>
@@ -118,7 +102,7 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
               autoComplete={status.exists ? 'current-password' : 'new-password'}
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className={styles.input}
+              className="field px-4 py-3"
               required
               autoFocus
             />
@@ -130,7 +114,7 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
                 autoComplete="new-password"
                 value={confirmation}
                 onChange={e => setConfirmation(e.target.value)}
-                className={styles.input}
+                className="field px-4 py-3"
                 required
               />
             )}
@@ -150,9 +134,8 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
 }
 
 function PrioritySelect({ value, onChange }: { value: Priority; onChange: (value: Priority) => void }) {
-  const styles = useStyles();
   return (
-    <select aria-label="Priority" value={value} onChange={e => onChange(e.target.value as Priority)} className={`${styles.input} cursor-pointer`}>
+    <select aria-label="Priority" value={value} onChange={e => onChange(e.target.value as Priority)} className="field px-4 py-3 cursor-pointer">
       <option value="low">Low</option>
       <option value="medium">Medium</option>
       <option value="high">High</option>
@@ -161,12 +144,10 @@ function PrioritySelect({ value, onChange }: { value: Priority; onChange: (value
 }
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  const styles = useStyles();
-  return <button type="button" aria-label={label} title={label} onClick={onClick} className={styles.iconButton}>{children}</button>;
+  return <button type="button" aria-label={label} title={label} onClick={onClick} className="p-2 rounded text-text-muted hover:text-text hover:bg-text/5 transition-colors">{children}</button>;
 }
 
 function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () => void }) {
-  const styles = useStyles();
   const [tasks, setTasks] = useState<PrivateTask[]>([]);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
@@ -248,7 +229,7 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
       <div className="mb-6 flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold mb-2">Private</h1>
-          <p className={`${styles.muted} text-sm`}>{remaining} {remaining === 1 ? 'task' : 'tasks'}</p>
+          <p className="text-text-muted text-sm">{remaining} {remaining === 1 ? 'task' : 'tasks'}</p>
         </div>
         <div className="flex gap-2">
           {canAddTouchId && (
@@ -257,14 +238,14 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
                 await enableTouchId(vaultKey);
                 setCanAddTouchId(false);
               })}
-              className={`${styles.card} border px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:border-accent transition-colors`}
+              className="pane px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:text-accent transition-colors"
             >
               <Fingerprint size={18} /> Use Touch ID
             </button>
           )}
           <button
             onClick={onLock}
-            className={`${styles.card} border px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:border-accent transition-colors`}
+            className="pane px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 hover:text-accent transition-colors"
           >
             <Lock size={18} /> Lock
           </button>
@@ -281,11 +262,11 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
           autoComplete="off"
           value={title}
           onChange={e => setTitle(e.target.value)}
-          className={`${styles.input} flex-1`}
+          className="field px-4 py-3 flex-1"
         />
         <div className="flex gap-2">
           <PrioritySelect value={priority} onChange={setPriority} />
-          <button type="submit" className="px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 font-medium">
+          <button type="submit" className="px-6 py-3 bg-accent text-on-accent rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 font-medium">
             <Plus size={18} /> Add
           </button>
         </div>
@@ -293,12 +274,12 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
 
       <div className="space-y-2">
         {sorted.length === 0 && (
-          <div className={`${styles.card} border rounded-card p-8 text-center`}>
-            <p className={`${styles.muted} text-sm`}>No private tasks yet. Add one above!</p>
+          <div className="pane rounded-card p-8 text-center">
+            <p className="text-text-muted text-sm">No private tasks yet. Add one above!</p>
           </div>
         )}
         {sorted.map(task => (
-          <div key={task.id} className={`${styles.card} border rounded-card p-4 flex items-center gap-4 ${task.completed ? 'opacity-60' : ''}`}>
+          <div key={task.id} className={`pane rounded-card p-4 flex items-center gap-4 ${task.completed ? 'opacity-60' : ''}`}>
             {editing?.id === task.id ? (
               <form onSubmit={handleEdit} className="flex-1 flex gap-2 items-center">
                 <input
@@ -307,7 +288,7 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
                   autoComplete="off"
                   value={editing.title}
                   onChange={e => setEditing({ ...editing, title: e.target.value })}
-                  className={`${styles.input} flex-1 min-w-0`}
+                  className="field px-4 py-3 flex-1 min-w-0"
                   autoFocus
                 />
                 <PrioritySelect value={editing.priority} onChange={value => setEditing({ ...editing, priority: value })} />
@@ -320,7 +301,7 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
                 <button
                   aria-label={task.completed ? 'Mark as not done' : 'Mark as done'}
                   onClick={() => save({ ...task, completed: !task.completed })}
-                  className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-colors ${task.completed ? 'bg-accent border-accent text-white' : 'hover:border-accent'}`}
+                  className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-colors ${task.completed ? 'bg-accent border-accent text-on-accent' : 'border-text-muted/40 hover:border-accent'}`}
                 >
                   {task.completed && <Check size={14} />}
                 </button>

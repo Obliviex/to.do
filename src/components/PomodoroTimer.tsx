@@ -72,26 +72,15 @@ export function PomodoroTimer() {
     }
   };
 
-  const getModeColor = () => {
-    switch (timerMode) {
-      case 'pomodoro':
-        return 'bg-accent';
-      case 'shortBreak':
-        return 'bg-turquoise';
-      case 'longBreak':
-        return 'bg-blue';
-    }
-  };
-
   return (
-    <div className={`${getModeColor()} rounded-card p-8 max-w-md mx-auto`}>
+    <div className="timer-glass rounded-card p-6 sm:p-8 max-w-md mx-auto">
       {/* Mode Tabs */}
       <div className="flex gap-2 mb-8">
         <button
           onClick={() => handleModeChange('pomodoro')}
           className={`flex-1 py-3 px-4 rounded-lg font-medium text-sm transition-all ${
             timerMode === 'pomodoro'
-              ? 'bg-white text-accent'
+              ? 'bg-white text-accent-darker'
               : 'bg-white/20 text-white hover:bg-white/30'
           }`}
         >
@@ -101,7 +90,7 @@ export function PomodoroTimer() {
           onClick={() => handleModeChange('shortBreak')}
           className={`flex-1 py-3 px-4 rounded-lg font-medium text-sm transition-all ${
             timerMode === 'shortBreak'
-              ? 'bg-white text-turquoise'
+              ? 'bg-white text-turquoise-darker'
               : 'bg-white/20 text-white hover:bg-white/30'
           }`}
         >
@@ -111,7 +100,7 @@ export function PomodoroTimer() {
           onClick={() => handleModeChange('longBreak')}
           className={`flex-1 py-3 px-4 rounded-lg font-medium text-sm transition-all ${
             timerMode === 'longBreak'
-              ? 'bg-white text-blue'
+              ? 'bg-white text-blue-darker'
               : 'bg-white/20 text-white hover:bg-white/30'
           }`}
         >
@@ -135,7 +124,7 @@ export function PomodoroTimer() {
 
       {/* Timer Display */}
       <div className="text-center mb-8">
-        <div className="text-8xl font-bold mb-4 font-mono text-white">
+        <div className="text-7xl sm:text-8xl font-bold mb-4 font-mono text-white">
           {formatTime(timeLeft)}
         </div>
         <div className="text-white/80 text-sm">
@@ -146,7 +135,7 @@ export function PomodoroTimer() {
       {/* Start/Pause Button */}
       <button
         onClick={handleStartPause}
-        className="w-full py-4 bg-white text-text rounded-lg font-bold text-lg hover:bg-gray-100 transition-colors mb-4"
+        className="w-full py-4 bg-white text-[#2d2d2d] rounded-lg font-bold text-lg hover:bg-gray-100 transition-colors mb-4"
       >
         {isRunning ? 'PAUSE' : 'START'}
       </button>

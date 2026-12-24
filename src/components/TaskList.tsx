@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type React from 'react';
 import { Plus, Search, SortAsc, Check, X, Pencil, Trash2, Minus } from 'lucide-react';
 import { useTodoStore } from '../store/store';
 
@@ -14,8 +15,7 @@ export function TaskList() {
     deleteTask, 
     toggleTaskComplete,
     setSearchQuery,
-    setSortBy,
-    darkMode
+    setSortBy
   } = useTodoStore();
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -63,7 +63,8 @@ export function TaskList() {
       return a.title.localeCompare(b.title);
     });
 
-  const handleAddTask = async () => {
+  const handleAddTask = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!newTaskTitle.trim()) return;
     
     const listId = lists[0]?.id || 1;
@@ -112,10 +113,10 @@ export function TaskList() {
   };
 
   return (
-    <div className="flex-1 p-4 lg:p-6 pt-16 lg:pt-6 relative">
+    <div className="w-full max-w-4xl mx-auto pt-14 lg:pt-4">
       {/* Header */}
       <div className="mb-6">
-        <h1 className={`text-2xl lg:text-3xl font-bold ${darkMode ? 'text-dark-text' : 'text-text'} mb-2`}>
+        <h1 className="text-2xl lg:text-3xl font-bold text-text mb-2">
           {currentView === 'home' && 'Tasks'}
           {currentView === 'fun' && 'Fun Tasks'}
           {currentView === 'wantToBuy' && 'Want to Buy'}
@@ -123,7 +124,7 @@ export function TaskList() {
           {currentView === 'schedule' && 'Schedule'}
         </h1>
         <div className="flex items-center justify-between">
-          <p className={`${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} text-sm`}>
+          <p className="text-text-muted text-sm">
             {filteredTasks.length} {filteredTasks.length === 1 ? 'task' : 'tasks'}
           </p>
           {currentView === 'schedule' && filteredTasks.length > 0 && (
@@ -145,18 +146,18 @@ export function TaskList() {
       {/* Search and Sort */}
       <div className="flex gap-3 mb-6 flex-col sm:flex-row">
         <div className="flex-1 relative">
-          <Search size={18} className={`absolute left-3 top-1/2 -translate-y-1/2 ${darkMode ? 'text-dark-text-muted' : 'text-text-muted'}`} />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
           <input
             type="text"
             placeholder="Search tasks..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className={`w-full pl-10 pr-4 py-2.5 ${darkMode ? 'bg-dark-card border-dark-border text-dark-text placeholder:text-dark-text-muted' : 'bg-card border-border text-text placeholder:text-text-muted'} rounded-lg text-sm focus:outline-none focus:border-accent`}
+            className="w-full pl-10 pr-4 py-2.5 field"
           />
         </div>
         <button
           onClick={() => setSortBy(sortBy === 'date' ? 'name' : 'date')}
-          className={`px-4 py-2.5 ${darkMode ? 'bg-dark-card border-dark-border text-dark-text-muted hover:text-dark-text hover:border-accent' : 'bg-card border-border text-text-muted hover:text-text hover:border-accent'} rounded-lg transition-colors flex items-center gap-2 justify-center sm:justify-start`}
+          className="px-4 py-2.5 pane text-text-muted hover:text-text rounded-lg transition-colors flex items-center gap-2 justify-center sm:justify-start"
         >
           <SortAsc size={18} />
           <span className="text-sm">{sortBy === 'date' ? 'Date' : 'Name'}</span>
@@ -166,64 +167,64 @@ export function TaskList() {
       {/* Add Task Form */}
       {currentView !== 'completed' && (
         <form onSubmit={handleAddTask} className="mb-6">
-          <div className="flex gap-3 flex-col sm:flex-row">
+          <div className="flex gap-2">
             <input
               type="text"
               placeholder={currentView === 'fun' ? "Add a fun activity..." : currentView === 'wantToBuy' ? "Add something to buy..." : "Add a new task..."}
               value={newTaskTitle}
               onChange={(e) => setNewTaskTitle(e.target.value)}
-              className={`flex-1 px-4 py-3 ${darkMode ? 'bg-dark-card border-dark-border text-dark-text placeholder:text-dark-text-muted' : 'bg-card border-border text-text placeholder:text-text-muted'} rounded-lg text-sm focus:outline-none focus:border-accent`}
+              className="flex-1 min-w-0 px-4 py-3 field"
             />
-            <div className="flex gap-2">
-              {currentView === 'home' && (
-                <label className={`flex items-center gap-2 px-4 py-3 ${darkMode ? 'bg-dark-card border-dark-border' : 'bg-card border-border'} rounded-lg cursor-pointer hover:border-accent transition-colors`}>
-                  <input
-                    type="checkbox"
-                    checked={isFunTask}
-                    onChange={(e) => setIsFunTask(e.target.checked)}
-                    className="w-4 h-4 accent-accent"
-                  />
-                  <span className={`text-sm ${darkMode ? 'text-dark-text' : 'text-text'}`}>Fun</span>
-                </label>
-              )}
-              {currentView === 'home' && (
-                <label className={`flex items-center gap-2 px-4 py-3 ${darkMode ? 'bg-dark-card border-dark-border' : 'bg-card border-border'} rounded-lg cursor-pointer hover:border-accent transition-colors`}>
-                  <input
-                    type="checkbox"
-                    checked={isWantToBuyTask}
-                    onChange={(e) => setIsWantToBuyTask(e.target.checked)}
-                    className="w-4 h-4 accent-accent"
-                  />
-                  <span className={`text-sm ${darkMode ? 'text-dark-text' : 'text-text'}`}>Want to Buy</span>
-                </label>
-              )}
-              {(currentView === 'home' || currentView === 'fun' || currentView === 'wantToBuy' || currentView === 'schedule') && (
-                <select
-                  value={taskPriority}
-                  onChange={(e) => setTaskPriority(e.target.value as 'low' | 'medium' | 'high')}
-                  className={`px-4 py-3 ${darkMode ? 'bg-dark-card border-dark-border text-dark-text' : 'bg-card border-border text-text'} rounded-lg text-sm focus:outline-none focus:border-accent cursor-pointer`}
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
-              )}
-              {currentView === 'schedule' && (
+            <button
+              type="submit"
+              className="px-5 py-3 bg-accent text-on-accent rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 font-medium justify-center"
+            >
+              <Plus size={18} />
+              <span>Add</span>
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {currentView === 'home' && (
+              <label className="flex items-center gap-2 px-3 py-2 pane rounded-lg cursor-pointer transition-colors">
                 <input
-                  type="time"
-                  value={taskTime}
-                  onChange={(e) => setTaskTime(e.target.value)}
-                  className={`px-4 py-3 ${darkMode ? 'bg-dark-card border-dark-border text-dark-text' : 'bg-card border-border text-text'} rounded-lg text-sm focus:outline-none focus:border-accent`}
+                  type="checkbox"
+                  checked={isFunTask}
+                  onChange={(e) => setIsFunTask(e.target.checked)}
+                  className="w-4 h-4 accent-accent"
                 />
-              )}
-              <button
-                type="submit"
-                className="px-6 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-2 font-medium justify-center"
+                <span className="text-sm text-text">Fun</span>
+              </label>
+            )}
+            {currentView === 'home' && (
+              <label className="flex items-center gap-2 px-3 py-2 pane rounded-lg cursor-pointer transition-colors">
+                <input
+                  type="checkbox"
+                  checked={isWantToBuyTask}
+                  onChange={(e) => setIsWantToBuyTask(e.target.checked)}
+                  className="w-4 h-4 accent-accent"
+                />
+                <span className="text-sm text-text">Want to Buy</span>
+              </label>
+            )}
+            {(currentView === 'home' || currentView === 'fun' || currentView === 'wantToBuy' || currentView === 'schedule') && (
+              <select
+                value={taskPriority}
+                onChange={(e) => setTaskPriority(e.target.value as 'low' | 'medium' | 'high')}
+                className="px-3 py-2 field cursor-pointer"
               >
-                <Plus size={18} />
-                <span>Add</span>
-              </button>
-            </div>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            )}
+            {currentView === 'schedule' && (
+              <input
+                type="time"
+                value={taskTime}
+                onChange={(e) => setTaskTime(e.target.value)}
+                className="px-3 py-2 field"
+              />
+            )}
           </div>
         </form>
       )}
@@ -231,8 +232,8 @@ export function TaskList() {
       {/* Task List */}
       <div className="space-y-2">
         {filteredTasks.length === 0 ? (
-          <div className={`${darkMode ? 'bg-dark-card border-dark-border' : 'bg-card border-border'} rounded-card p-8 text-center`}>
-            <p className={`${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} text-sm`}>
+          <div className="pane rounded-card p-8 text-center">
+            <p className="text-text-muted text-sm">
               {currentView === 'completed' ? 'No completed tasks yet' : currentView === 'fun' ? 'No fun activities yet. Add one above!' : currentView === 'wantToBuy' ? 'No items to buy yet. Add one above!' : currentView === 'schedule' ? 'No scheduled tasks yet. Add one above!' : 'No tasks yet. Add one above!'}
             </p>
           </div>
@@ -240,7 +241,7 @@ export function TaskList() {
           filteredTasks.map((task) => (
             <div
               key={task.id}
-              className={`${darkMode ? 'bg-dark-card border-dark-border' : 'bg-card border-border'} rounded-card p-4 flex items-start gap-4 transition-all relative ${
+              className={`pane rounded-card p-4 flex items-start gap-4 transition-all relative ${
                 task.completed ? 'opacity-60' : ''
               }`}
             >
@@ -256,8 +257,8 @@ export function TaskList() {
                 onClick={() => toggleTaskComplete(task.id!)}
                 className={`w-6 h-6 rounded border-2 flex items-center justify-center transition-colors mt-0.5 ${
                   task.completed 
-                    ? 'bg-accent border-accent text-white' 
-                    : `${darkMode ? 'border-dark-border hover:border-accent' : 'border-border hover:border-accent'}`
+                    ? 'bg-accent border-accent text-on-accent' 
+                    : 'border-text-muted/40 hover:border-accent'
                 }`}
               >
                 {task.completed && <Check size={14} />}
@@ -270,13 +271,13 @@ export function TaskList() {
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className={`flex-1 px-3 py-2 ${darkMode ? 'bg-dark-background-dark border-dark-border text-dark-text' : 'bg-background border-border text-text'} rounded text-sm focus:outline-none focus:border-accent`}
+                    className="flex-1 px-3 py-2 field"
                     autoFocus
                   />
                   <select
                     value={editPriority}
                     onChange={(e) => setEditPriority(e.target.value as 'low' | 'medium' | 'high')}
-                    className={`px-2 py-2 ${darkMode ? 'bg-dark-background-dark border-dark-border text-dark-text' : 'bg-background border-border text-text'} rounded text-sm focus:outline-none focus:border-accent cursor-pointer`}
+                    className="px-2 py-2 field cursor-pointer"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -290,7 +291,7 @@ export function TaskList() {
                   </button>
                   <button
                     onClick={handleEditCancel}
-                    className="p-2 text-text-muted hover:text-text hover:bg-background rounded transition-colors"
+                    className="p-2 text-text-muted hover:text-text hover:bg-text/5 rounded transition-colors"
                   >
                     <X size={18} />
                   </button>
@@ -298,11 +299,11 @@ export function TaskList() {
               ) : (
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className={`text-sm block ${task.completed ? (darkMode ? 'line-through text-dark-text-muted' : 'line-through text-text-muted') : (darkMode ? 'text-dark-text' : 'text-text')}`}>
+                    <span className={`text-sm block ${task.completed ? 'line-through text-text-muted' : 'text-text'}`}>
                       {task.title}
                     </span>
                     {task.scheduledTime && (
-                      <span className={`text-xs ${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} font-mono`}>
+                      <span className="text-xs text-text-muted font-mono">
                         {task.scheduledTime}
                       </span>
                     )}
@@ -310,7 +311,7 @@ export function TaskList() {
                   
 
                   {/* Expand/Collapse button */}
-                  <div className="mt-3 ml-4 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2">
                     <button
                       onClick={() => {
                         const taskId = task.id!;
@@ -328,7 +329,7 @@ export function TaskList() {
                     >
                       {expandedTaskIds.has(task.id!) ? <Minus size={12} /> : <Plus size={12} />}
                     </button>
-                    <span className={`${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} text-xs`}>
+                    <span className="text-text-muted text-xs">
                       {expandedTaskIds.has(task.id!) ? 'Collapse' : 'Add subcategories'}
                     </span>
                   </div>
@@ -338,14 +339,14 @@ export function TaskList() {
                     <div className="mt-3 space-y-2">
                       {tasks.filter(t => t.parentTaskId === task.id).map((subcategory) => (
                         <div key={subcategory.id} className="ml-4 flex items-center gap-2">
-                          <span className={`${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} text-sm`}>-</span>
+                          <span className="text-text-muted text-sm">-</span>
                           {editingId === subcategory.id ? (
                             <div className="flex-1 flex gap-2">
                               <input
                                 type="text"
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
-                                className={`flex-1 px-2 py-1 ${darkMode ? 'bg-dark-background-dark border-dark-border text-dark-text' : 'bg-background border-border text-text'} rounded text-xs focus:outline-none focus:border-accent`}
+                                className="flex-1 px-2 py-1 field"
                                 autoFocus
                               />
                               <button
@@ -356,35 +357,35 @@ export function TaskList() {
                               </button>
                               <button
                                 onClick={handleEditCancel}
-                                className="p-1 text-text-muted hover:text-text hover:bg-background rounded transition-colors"
+                                className="p-1 text-text-muted hover:text-text hover:bg-text/5 rounded transition-colors"
                               >
                                 <X size={14} />
                               </button>
                             </div>
                           ) : (
                             <>
-                              <span className={`text-sm ${subcategory.completed ? (darkMode ? 'line-through text-dark-text-muted' : 'line-through text-text-muted') : (darkMode ? 'text-dark-text' : 'text-text')}`}>
+                              <span className={`text-sm ${subcategory.completed ? 'line-through text-text-muted' : 'text-text'}`}>
                                 {subcategory.title}
                               </span>
                               <button
                                 onClick={() => toggleTaskComplete(subcategory.id!)}
                                 className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors ${
                                   subcategory.completed 
-                                    ? 'bg-accent border-accent text-white' 
-                                    : `${darkMode ? 'border-dark-border hover:border-accent' : 'border-border hover:border-accent'}`
+                                    ? 'bg-accent border-accent text-on-accent' 
+                                    : 'border-text-muted/40 hover:border-accent'
                                 }`}
                               >
                                 {subcategory.completed && <Check size={10} />}
                               </button>
                               <button
                                 onClick={() => handleEditStart(subcategory)}
-                                className="p-1 text-text-muted hover:text-text hover:bg-background rounded transition-colors"
+                                className="p-1 text-text-muted hover:text-text hover:bg-text/5 rounded transition-colors"
                               >
                                 <Pencil size={12} />
                               </button>
                               <button
                                 onClick={() => deleteTask(subcategory.id!)}
-                                className="p-1 text-text-muted hover:text-red-500 hover:bg-background rounded transition-colors"
+                                className="p-1 text-text-muted hover:text-red-500 hover:bg-text/5 rounded transition-colors"
                               >
                                 <Trash2 size={12} />
                               </button>
@@ -394,7 +395,7 @@ export function TaskList() {
                       ))}
                       {/* Inline add subcategory input */}
                       <div className="ml-4 flex items-center gap-2">
-                        <span className={`${darkMode ? 'text-dark-text-muted' : 'text-text-muted'} text-sm`}>+</span>
+                        <span className="text-text-muted text-sm">+</span>
                         <input
                           type="text"
                           placeholder="Add subcategory..."
@@ -408,7 +409,7 @@ export function TaskList() {
                               handleAddSubcategory();
                             }
                           }}
-                          className={`flex-1 px-2 py-1 text-sm ${darkMode ? 'bg-dark-background-dark border-dark-border text-dark-text placeholder:text-dark-text-muted' : 'bg-background border-border text-text placeholder:text-text-muted'} rounded focus:outline-none focus:border-accent`}
+                          className="flex-1 px-2 py-1 text-sm field"
                         />
                       </div>
                     </div>
@@ -420,13 +421,13 @@ export function TaskList() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleEditStart(task)}
-                    className={`p-2 ${darkMode ? 'text-dark-text-muted hover:text-dark-text hover:bg-dark-background-dark' : 'text-text-muted hover:text-text hover:bg-background'} rounded transition-colors`}
+                    className="p-2 text-text-muted hover:text-text hover:bg-text/5 rounded transition-colors"
                   >
                     <Pencil size={16} />
                   </button>
                   <button
                     onClick={() => deleteTask(task.id!)}
-                    className={`p-2 ${darkMode ? 'text-dark-text-muted hover:text-red-500 hover:bg-dark-background-dark' : 'text-text-muted hover:text-red-500 hover:bg-background'} rounded transition-colors`}
+                    className="p-2 text-text-muted hover:text-red-500 hover:bg-text/5 rounded transition-colors"
                   >
                     <Trash2 size={16} />
                   </button>

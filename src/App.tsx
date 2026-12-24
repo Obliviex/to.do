@@ -8,7 +8,7 @@ import { PrivateView } from './components/PrivateView';
 import { useTodoStore } from './store/store';
 
 function App() {
-  const { loadTasks, loadLists, currentView, timerMode, darkMode } = useTodoStore();
+  const { loadTasks, loadLists, currentView, timerMode } = useTodoStore();
 
   useEffect(() => {
     loadTasks();
@@ -29,10 +29,10 @@ function App() {
   };
 
   return (
-    <div className={`flex min-h-screen ${darkMode ? 'bg-dark-background text-dark-text' : 'bg-background text-text'} ${currentView === 'timer' ? getBackgroundColor() : ''} lg:pl-0`}>
+    <div className={`flex min-h-screen transition-colors duration-500 ${currentView === 'timer' ? `on-color ${getBackgroundColor()}` : ''}`}>
       {currentView !== 'writing' && <Sidebar />}
-      <main className="flex-1 flex lg:ml-0">
-        <div className={`flex-1 ${currentView === 'writing' ? '' : 'lg:ml-64'} p-6`}>
+      <main className="flex-1 flex min-w-0">
+        <div className={`flex-1 min-w-0 ${currentView === 'writing' ? '' : 'lg:ml-64'} p-4 lg:p-6`}>
           {currentView === 'timer' ? (
             <div className="max-w-2xl mx-auto pt-8">
               <PomodoroTimer />
@@ -46,7 +46,7 @@ function App() {
           )}
         </div>
         {currentView === 'home' && (
-          <aside className={`hidden lg:block w-80 p-6 border-l ${darkMode ? 'border-dark-border' : 'border-border'}`}>
+          <aside className="hidden xl:block w-80 p-3">
             <StatsCard />
           </aside>
         )}

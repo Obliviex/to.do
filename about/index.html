@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>to.do: a calm place for everything you have to do</title>
+<meta name="description" content="A free, simple to-do list with a focus timer, a daily schedule, a writing page and a locked private tab. Everything stays in your browser.">
+<meta property="og:title" content="to.do">
+<meta property="og:description" content="Stop forgetting what you have to do. Check it all off here.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f5f0e6">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@700&family=Lexend:wght@300..800&family=Lilita+One&family=Pixelify+Sans:wght@700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="logo" href="#top">to.do</a>
+  <nav aria-label="Main"><a href="#features">Features</a><a href="#themes">Themes</a><a href="#start">Start</a><a href="#faq">FAQ</a></nav>
+  <a class="btn small" href="/">Open to.do</a>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <h1 data-blur>
+      Stop <span class="forgetting w" data-word>forgetting<svg class="clock" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path class="hour" d="M20 20v-8"/><path class="minute" d="M20 20V8"/></svg></span> what you have <span class="todo w" data-word>to.do</span>
+      <span class="later"><span class="check w" data-word><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5L20 6"/></svg>Check</span> it all off <span class="here w" data-word>here</span></span>
+    </h1>
+    <p data-blur>to.do keeps your tasks, your schedule, a focus timer and a locked private list in one calm page.</p>
+    <a class="btn" href="/">Open to.do <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <small data-blur>Free. No account. Works in your browser.</small>
+    <div class="demo">
+      <div class="window">
+        <div class="slides">
+          <img class="on" src="./img/tasks.jpg" width="1920" height="1200" alt="The Tasks page: five tasks sorted by priority, next to a chart of the last seven days">
+          <img src="./img/timer.jpg" width="1920" height="1200" loading="lazy" alt="The focus timer, set to 25 minutes">
+          <img src="./img/schedule.jpg" width="1920" height="1200" loading="lazy" alt="The Schedule page: four tasks with their times">
+          <img src="./img/private.jpg" width="1920" height="1200" loading="lazy" alt="The Private tab, unlocked, with three private tasks">
+          <img src="./img/settings.jpg" width="1920" height="1200" loading="lazy" alt="The settings menu, with themes, colors, fonts and sliders">
+        </div>
+        <button class="play" aria-label="Pause the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      </div>
+      <div class="chapters" role="group" aria-label="Jump to a part of the tour">
+        <button>List it</button>
+        <button>Focus on it</button>
+        <button>Plan it</button>
+        <button>Lock it</button>
+        <button>Style it</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="themes" id="themes">
+    <div class="pin">
+      <h2 data-blur>Make it <em>yours.</em></h2>
+      <p data-blur>Six themes, any accent color you like, and settings for the font, boldness, text size and corners.</p>
+      <div class="picker" role="group" aria-label="Preview a theme">
+        <button aria-pressed="true">Beige</button>
+        <button aria-pressed="false">Cloud</button>
+        <button aria-pressed="false">Blossom</button>
+        <button aria-pressed="false">Dark</button>
+        <button aria-pressed="false">Midnight</button>
+        <button aria-pressed="false">Forest</button>
+      </div>
+      <figure class="window stack">
+        <img src="./img/theme-beige.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Beige theme">
+        <img src="./img/theme-cloud.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Cloud theme">
+        <img src="./img/theme-blossom.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Blossom theme">
+        <img src="./img/theme-dark.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Dark theme">
+        <img src="./img/theme-midnight.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Midnight theme">
+        <img src="./img/theme-forest.jpg" width="1920" height="1200" loading="lazy" alt="The app in the Forest theme">
+      </figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="row">
+      <div>
+        <h2 data-blur>The important things come first.</h2>
+        <p data-blur>Give each task a high, medium or low priority and the list sorts itself. Break big tasks into smaller ones, and keep fun plans and things to buy on their own pages.</p>
+        <p data-blur>A small chart shows what you finished over the last seven days.</p>
+      </div>
+      <figure class="window"><img src="./img/tasks.jpg" width="1920" height="1200" loading="lazy" alt="Tasks sorted by priority, next to the progress chart"></figure>
+    </div>
+    <div class="row flip">
+      <div>
+        <h2 data-blur>One thing at a time.</h2>
+        <p data-blur>Start a 25-minute focus session, then take a 5 or 10 minute break. You can also set any length up to two hours.</p>
+      </div>
+      <figure class="window"><img src="./img/timer.jpg" width="1920" height="1200" loading="lazy" alt="The focus timer on a dark green page"></figure>
+    </div>
+    <div class="row">
+      <div>
+        <h2 data-blur>See your day in order.</h2>
+        <p data-blur>Add tasks with a time to build today's schedule, and clear it in one click when the day is done. Need to think first? The Writing page is just you and an empty page.</p>
+      </div>
+      <figure class="window"><img src="./img/schedule.jpg" width="1920" height="1200" loading="lazy" alt="A schedule from a morning run to cooking dinner"></figure>
+    </div>
+  </section>
+
+  <section class="private">
+    <h2 data-blur>Some lists are just for you.</h2>
+    <p data-blur>The Private tab opens only with your password or Touch ID. What you write there is encrypted, and it locks itself when you leave.</p>
+  </section>
+
+  <section class="start" id="start">
+    <h2 data-blur>Ready in <em>seconds.</em></h2>
+    <div>
+      <ol>
+        <li data-blur><strong>Open to.do.</strong> There's nothing to install and no account to make.</li>
+        <li data-blur><strong>Add your first task.</strong> Type it, pick a priority and press Return.</li>
+        <li data-blur><strong>Make it yours.</strong> Open Settings to choose a theme, a font and a size.</li>
+      </ol>
+      <a class="btn" href="/">Open to.do <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2 data-blur>Good <em>questions.</em></h2>
+    <div>
+      <details data-blur><summary>Is it free?</summary><p>Yes. There's no account, no trial and no ads.</p></details>
+      <details data-blur><summary>Where are my tasks saved?</summary><p>In your browser, on the device you're using. They aren't uploaded anywhere. That also means clearing this site's data in your browser deletes them.</p></details>
+      <details data-blur><summary>Will my tasks show up on my other devices?</summary><p>Not right now. Each browser keeps its own list.</p></details>
+      <details data-blur><summary>What if I forget my private password?</summary><p>It can't be reset, because only your password can unlock the encryption. If you turned on Touch ID, you can still get in with that.</p></details>
+      <details data-blur><summary>Does Touch ID work in every browser?</summary><p>No. It needs a device with Touch ID and a browser that supports unlocking encrypted data with it. If yours doesn't, use your password.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer><span>to.do</span><span>Your tasks stay in your browser.</span></footer>
+<script type="module" src="./site.js"></script>
+</body>
+</html>
