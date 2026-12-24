@@ -2,7 +2,11 @@
 
 A modern, minimalist todo application with Pomodoro timer integration.
 
-**Live Demo:** https://todo-phi-silk.vercel.app
+**Website:** https://obliviex.github.io/to.do/
+
+**Mac app:** [to.do.dmg](https://github.com/Obliviex/to.do/releases/latest/download/to.do.dmg) (Apple Silicon, macOS 13 or later)
+
+**In your browser:** https://todo-phi-silk.vercel.app
 
 ## Features
 
@@ -63,6 +67,22 @@ To create a production build:
 ```bash
 npm run build
 ```
+
+## Mac app
+
+The Mac app is in `desktop/`: an Electron window around the same page, plus updates and Touch ID.
+
+```bash
+cd desktop
+npm install
+npm start       # try it
+npm run dist    # makes desktop/release/to.do.dmg
+```
+
+To release a new version, raise `version` in `desktop/package.json`, run `npm run dist`, and attach
+`to.do.dmg` to a GitHub release tagged with that version, like `v1.0.1`. Lines starting with `- ` in
+the release notes show up in the app, except those under "Good to know". Installed apps find the
+release, download it and offer a restart.
 
 ## License
 

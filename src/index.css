@@ -203,3 +203,40 @@
     backdrop-filter: none;
   }
 }
+
+.update-dialog {
+  margin: auto;
+}
+
+.update-dialog::backdrop {
+  background: rgb(0 0 0 / 0.25);
+}
+
+.update-progress {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  accent-color: rgb(var(--accent));
+}
+
+/* The Mac app has no title bar: a strip along the top moves the window and holds its buttons. */
+.desktop #root > div {
+  padding-top: 1.75rem;
+}
+
+.desktop .sidebar {
+  top: 2.5rem;
+}
+
+.desktop body::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2.25rem;
+  -webkit-app-region: drag;
+}
+
+.desktop button,
+.desktop dialog {
+  -webkit-app-region: no-drag;
+}

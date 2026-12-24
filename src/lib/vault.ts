@@ -1,9 +1,10 @@
 import { db } from '../db/db';
+import './desktop';
 import type { WrappedKey } from '../db/db';
 
 // Private tasks are encrypted with one random key. That key is only ever stored
 // wrapped: once by the password, and optionally once by a secret that the
-// device releases after Touch ID (the WebAuthn PRF extension).
+// device releases after Touch ID (the WebAuthn PRF extension, or the Mac app).
 
 export interface PrivateTask {
   id: string;
@@ -83,6 +84,7 @@ export async function unlockWithPassword(password: string) {
 }
 
 export async function isTouchIdAvailable() {
+  if (window.desktop) return window.desktop.touchIdAvailable();
   try {
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
   } catch {
@@ -102,7 +104,19 @@ async function askDeviceForSecret(credentialId: BufferSource, salt: BufferSource
   return credential?.getClientExtensionResults().prf?.results?.first;
 }
 
+async function saveTouchId(key: CryptoKey, secret: BufferSource, device: { credentialId: ArrayBuffer; salt: BufferSource }) {
+  const wrapped = await wrap(key, await keyFromDeviceSecret(secret));
+  await db.vault.update(VAULT_ID, { touchId: { ...device, wrapped } });
+}
+
 export async function enableTouchId(key: CryptoKey) {
+  if (window.desktop) {
+    const secret = await window.desktop.createTouchIdSecret();
+    if (!secret) throw new Error('Touch ID was not set up.');
+    // The app keeps the secret itself, so there is no browser credential to remember.
+    return saveTouchId(key, secret, { credentialId: new ArrayBuffer(0), salt: new Uint8Array() });
+  }
+
   const salt = randomBytes(32);
   const credential = await navigator.credentials.create({
     publicKey: {
@@ -126,14 +140,15 @@ export async function enableTouchId(key: CryptoKey) {
     ?? (prf?.enabled ? await askDeviceForSecret(credential.rawId, salt) : undefined);
   if (!secret) throw new Error("This browser can't unlock the private tab with Touch ID. Use your password instead.");
 
-  const wrapped = await wrap(key, await keyFromDeviceSecret(secret));
-  await db.vault.update(VAULT_ID, { touchId: { credentialId: credential.rawId, salt, wrapped } });
+  await saveTouchId(key, secret, { credentialId: credential.rawId, salt });
 }
 
 export async function unlockWithTouchId() {
   const { touchId } = await requireVault();
   if (!touchId) throw new Error('Touch ID is not set up.');
-  const secret = await askDeviceForSecret(touchId.credentialId, touchId.salt);
+  const secret = window.desktop
+    ? await window.desktop.getTouchIdSecret()
+    : await askDeviceForSecret(touchId.credentialId, touchId.salt);
   if (!secret) throw new Error('Touch ID did not unlock the private tab. Use your password instead.');
   return unwrap(touchId.wrapped, await keyFromDeviceSecret(secret));
 }

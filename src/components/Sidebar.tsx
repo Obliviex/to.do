@@ -1,6 +1,7 @@
 import { Home, Timer, CheckCircle2, Menu, X, Sparkles, ShoppingCart, Flame, FileText, Calendar, Lock, Settings } from 'lucide-react';
 import { useTodoStore } from '../store/store';
 import { SettingsPanel } from './SettingsPanel';
+import { UpdateButton } from './UpdateDialog';
 import { useState } from 'react';
 
 export function Sidebar() {
@@ -92,6 +93,7 @@ export function Sidebar() {
 
       {/* Profile */}
       <div className="border-t border-border pt-4 mt-4">
+        <UpdateButton />
         <button
           onClick={() => {
             setIsMobileMenuOpen(false);

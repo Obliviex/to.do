@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Check, Download, RotateCcw, X } from 'lucide-react';
+import { checkForUpdate, useUpdate } from '../lib/desktop';
 import { isInstalled, useInstallPrompt } from '../lib/install';
 import { ACCENTS, CORNERS, FONTS, SIZE, THEMES, WEIGHT, useSettings } from '../store/settings';
 
@@ -28,7 +29,7 @@ function Slider({ title, value, unit = '', range, onChange }: {
 
 function InstallApp() {
   const prompt = useInstallPrompt(state => state.prompt);
-  if (isInstalled()) return null;
+  if (window.desktop || isInstalled()) return null;
   return (
     <Group title="Install as an app">
       {prompt ? (
@@ -40,6 +41,31 @@ function InstallApp() {
           On a Mac in Safari, choose File, then Add to Dock. On an iPhone or iPad, tap Share, then Add to Home Screen.
         </p>
       )}
+    </Group>
+  );
+}
+
+function Updates() {
+  const current = useUpdate(state => state.current);
+  const [message, setMessage] = useState('');
+  const [checking, setChecking] = useState(false);
+  if (!window.desktop) return null;
+
+  const check = async () => {
+    setMessage('');
+    setChecking(true);
+    const result = await checkForUpdate();
+    setChecking(false);
+    if (result?.version) useUpdate.setState({ open: 'offer' });
+    else setMessage(result?.error ? "Couldn't check for updates. Are you online?" : 'You have the newest version.');
+  };
+
+  return (
+    <Group title="Updates" value={current && `Version ${current}`}>
+      <button onClick={check} disabled={checking} className={`${optionClass(false)} w-full`}>
+        {checking ? 'Checking...' : 'Check for updates'}
+      </button>
+      <p role="status" className="text-sm text-text-muted mt-2">{message}</p>
     </Group>
   );
 }
@@ -144,12 +170,13 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         </label>
 
         <InstallApp />
+        <Updates />
 
         <div className="flex items-center justify-between text-sm text-text-muted">
           <button onClick={settings.reset} className="flex items-center gap-2 hover:text-text transition-colors">
             <RotateCcw size={15} /> Reset to defaults
           </button>
-          <a href="/about/" className="hover:text-text transition-colors">About to.do</a>
+          <a href={window.desktop ? 'https://obliviex.github.io/to.do/' : '/about/'} target={window.desktop && '_blank'} className="hover:text-text transition-colors">About to.do</a>
         </div>
       </div>
     </dialog>

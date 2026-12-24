@@ -24,6 +24,8 @@ p { color: var(--ink-2); text-wrap: pretty; }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: scale(.96); }
 .btn.small { padding: 9px 18px; font-size: 15px; border-radius: 13px; }
+.btn.quiet { background: rgb(255 255 255 / .55); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 8px 28px rgb(0 0 0 / .05); }
+.get { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .btn svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .hero { padding-top: clamp(140px, 16vw, 180px); display: grid; justify-items: center; text-align: center; }
@@ -65,8 +67,8 @@ p { color: var(--ink-2); text-wrap: pretty; }
 .chapters button::before, .chapters button::after { content: ''; position: absolute; top: 0; left: 0; height: 4px; width: 100%; border-radius: 4px; background: rgb(45 45 45 / .12); }
 .chapters button::after { background: var(--accent); transform: scaleX(var(--done, 0)); transform-origin: left; }
 .chapters button:hover, .chapters .on { color: var(--ink); }
-.hero > :is(.btn, .demo) { animation: up .9s var(--out) backwards; }
-.hero > .btn { animation-delay: .35s; } .hero > .demo { animation-delay: .5s; }
+.hero > :is(.get, .demo) { animation: up .9s var(--out) backwards; }
+.hero > .get { animation-delay: .35s; } .hero > .demo { animation-delay: .5s; }
 @keyframes up { from { opacity: 0; transform: translateY(28px); } }
 
 /* The section is tall; its content sticks while the page scrolls through every
@@ -92,7 +94,7 @@ main > .private { margin-top: 150px; padding: clamp(40px, 7vw, 84px) 28px; borde
 .private p { max-width: 52ch; margin: 18px auto 0; }
 .start, .faq { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 90px); align-items: start; }
 .start { padding: 150px 0 120px; }
-.start .btn { margin-top: 32px; }
+.start .get { margin-top: 32px; justify-content: flex-start; }
 ol { padding: 0 0 0 26px; display: grid; gap: 22px; color: var(--ink-2); }
 li { padding-left: 10px; }
 li::marker { color: var(--deep); font-weight: 700; }

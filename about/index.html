@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>to.do: a calm place for everything you have to do</title>
-<meta name="description" content="A free, simple to-do list with a focus timer, a daily schedule, a writing page and a locked private tab. Everything stays in your browser.">
+<meta name="description" content="A free, simple to-do list with a focus timer, a daily schedule, a writing page and a locked private tab. For Mac, or in your browser.">
 <meta property="og:title" content="to.do">
 <meta property="og:description" content="Stop forgetting what you have to do. Check it all off here.">
 <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
 <header class="nav">
   <a class="logo" href="#top">to.do</a>
   <nav aria-label="Main"><a href="#features">Features</a><a href="#themes">Themes</a><a href="#start">Start</a><a href="#faq">FAQ</a></nav>
-  <a class="btn small" href="https://todo-phi-silk.vercel.app/">Open to.do</a>
+  <a class="btn small" href="https://todo-phi-silk.vercel.app/">Open in browser</a>
 </header>
 
 <main id="main">
@@ -31,8 +31,11 @@
       <span class="later"><span class="check w" data-word><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5L20 6"/></svg>Check</span> it all off <span class="here w" data-word>here</span></span>
     </h1>
     <p data-blur>to.do keeps your tasks, your schedule, a focus timer and a locked private list in one calm page.</p>
-    <a class="btn" href="https://todo-phi-silk.vercel.app/">Open to.do <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-    <small data-blur>Free. No account. Works in your browser.</small>
+    <div class="get">
+      <a class="btn" href="https://github.com/Obliviex/to.do/releases/latest/download/to.do.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg> Get it for Mac</a>
+      <a class="btn quiet" href="https://todo-phi-silk.vercel.app/">Open in your browser</a>
+    </div>
+    <small data-blur>Free. No account. The app needs a Mac with Apple Silicon (M1 or newer) and macOS 13 or later.</small>
     <div class="demo">
       <div class="window">
         <div class="slides">
@@ -108,14 +111,17 @@
   </section>
 
   <section class="start" id="start">
-    <h2 data-blur>Ready in <em>seconds.</em></h2>
+    <h2 data-blur>Ready in <em>a minute.</em></h2>
     <div>
       <ol>
-        <li data-blur><strong>Open to.do.</strong> There's nothing to install and no account to make.</li>
-        <li data-blur><strong>Add your first task.</strong> Type it, pick a priority and press Return.</li>
-        <li data-blur><strong>Make it yours.</strong> Open Settings to choose a theme, a font and a size.</li>
+        <li data-blur><strong>Get the app.</strong> Open the DMG and drag to.do into Applications.</li>
+        <li data-blur><strong>Allow it once.</strong> The first time, macOS will say it can't verify the developer. Close that message, go to System Settings, then Privacy &amp; Security, scroll down and choose Open Anyway.</li>
+        <li data-blur><strong>Or skip all that.</strong> Open to.do in your browser. There's nothing to install.</li>
       </ol>
-      <a class="btn" href="https://todo-phi-silk.vercel.app/">Open to.do <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <div class="get">
+        <a class="btn" href="https://github.com/Obliviex/to.do/releases/latest/download/to.do.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg> Get it for Mac</a>
+        <a class="btn quiet" href="https://todo-phi-silk.vercel.app/">Open in your browser</a>
+      </div>
     </div>
   </section>
 
@@ -123,16 +129,18 @@
     <h2 data-blur>Good <em>questions.</em></h2>
     <div>
       <details data-blur><summary>Is it free?</summary><p>Yes. There's no account, no trial and no ads.</p></details>
-      <details data-blur><summary>Can I install it as an app?</summary><p>Yes. In Chrome, Edge or Brave, open Settings in to.do and click Install to.do. On a Mac in Safari, choose File, then Add to Dock. On an iPhone or iPad, tap Share, then Add to Home Screen. It gets its own icon and window, and opens without internet.</p></details>
-      <details data-blur><summary>Where are my tasks saved?</summary><p>In your browser, on the device you're using. They aren't uploaded anywhere. That also means clearing this site's data in your browser deletes them.</p></details>
-      <details data-blur><summary>Will my tasks show up on my other devices?</summary><p>Not right now. Each browser keeps its own list.</p></details>
+      <details data-blur><summary>Why does my Mac say it can't verify the app?</summary><p>macOS shows that message for apps that aren't registered with Apple, which costs $99 a year. You only have to allow the app once: go to System Settings, then Privacy &amp; Security, and choose Open Anyway.</p></details>
+      <details data-blur><summary>How does the Mac app update?</summary><p>By itself. It downloads new versions in the background and shows a Restart to update button when one is ready. Your tasks and settings stay as they are.</p></details>
+      <details data-blur><summary>Can I use it on my phone or another computer?</summary><p>Yes, in the browser. On an iPhone or iPad, tap Share, then Add to Home Screen to give it its own icon. In Chrome, Edge or Brave on a computer, open Settings in to.do and click Install to.do.</p></details>
+      <details data-blur><summary>Where are my tasks saved?</summary><p>On the device you're using, inside the Mac app or your browser. They aren't uploaded anywhere. In a browser, clearing this site's data deletes them.</p></details>
+      <details data-blur><summary>Will my tasks show up on my other devices?</summary><p>Not right now. The Mac app and each browser keep their own list.</p></details>
       <details data-blur><summary>What if I forget my private password?</summary><p>It can't be reset, because only your password can unlock the encryption. If you turned on Touch ID, you can still get in with that.</p></details>
-      <details data-blur><summary>Does Touch ID work in every browser?</summary><p>No. It needs a device with Touch ID and a browser that supports unlocking encrypted data with it. If yours doesn't, use your password.</p></details>
+      <details data-blur><summary>Does Touch ID work in every browser?</summary><p>No. The Mac app works with Touch ID on any Mac that has it. A browser has to support unlocking encrypted data with it. If yours doesn't, use your password.</p></details>
     </div>
   </section>
 </main>
 
-<footer><span>to.do</span><span>Your tasks stay in your browser.</span></footer>
+<footer><span>to.do</span><span>Your tasks stay on your device.</span></footer>
 <script type="module" src="./site.js"></script>
 </body>
 </html>
