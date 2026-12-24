@@ -1,4 +1,4 @@
-import { Home, Timer, CheckCircle2, Menu, X, Sparkles, ShoppingCart, Flame, FileText, Calendar } from 'lucide-react';
+import { Home, Timer, CheckCircle2, Menu, X, Sparkles, ShoppingCart, Flame, FileText, Calendar, Lock } from 'lucide-react';
 import { useTodoStore } from '../store/store';
 import { useState } from 'react';
 
@@ -23,6 +23,7 @@ export function Sidebar() {
     { id: 'completed', label: 'Completed', icon: CheckCircle2 },
     { id: 'writing', label: 'Writing', icon: FileText },
     { id: 'schedule', label: 'Schedule', icon: Calendar },
+    { id: 'private', label: 'Private', icon: Lock },
   ];
 
   return (

@@ -4,6 +4,7 @@ import { TaskList } from './components/TaskList';
 import { StatsCard } from './components/StatsCard';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { WritingMode } from './components/WritingMode';
+import { PrivateView } from './components/PrivateView';
 import { useTodoStore } from './store/store';
 
 function App() {
@@ -38,6 +39,8 @@ function App() {
             </div>
           ) : currentView === 'writing' ? (
             <WritingMode />
+          ) : currentView === 'private' ? (
+            <PrivateView />
           ) : (
             <TaskList />
           )}

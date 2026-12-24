@@ -6,7 +6,7 @@ interface TodoStore {
   tasks: Task[];
   lists: TaskList[];
   currentListId: number | null;
-  currentView: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule';
+  currentView: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule' | 'private';
   searchQuery: string;
   sortBy: 'date' | 'name';
   streak: number;
@@ -23,7 +23,7 @@ interface TodoStore {
   addList: (name: string, color: string) => Promise<void>;
   deleteList: (id: number) => Promise<void>;
   setCurrentListId: (id: number | null) => void;
-  setCurrentView: (view: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule') => void;
+  setCurrentView: (view: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule' | 'private') => void;
   setSearchQuery: (query: string) => void;
   setSortBy: (sort: 'date' | 'name') => void;
   setTimerMode: (mode: 'pomodoro' | 'shortBreak' | 'longBreak') => void;
@@ -139,7 +139,7 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
   },
 
   setCurrentListId: (id: number | null) => set({ currentListId: id }),
-  setCurrentView: (view: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule') => set({ currentView: view }),
+  setCurrentView: (view: 'timer' | 'home' | 'completed' | 'fun' | 'wantToBuy' | 'writing' | 'schedule' | 'private') => set({ currentView: view }),
   setSearchQuery: (query: string) => set({ searchQuery: query }),
   setSortBy: (sort: 'date' | 'name') => set({ sortBy: sort }),
   setTimerMode: (mode: 'pomodoro' | 'shortBreak' | 'longBreak') => set({ timerMode: mode }),
