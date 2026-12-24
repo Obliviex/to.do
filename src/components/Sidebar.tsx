@@ -1,6 +1,5 @@
 import { Home, Timer, CheckCircle2, Menu, X, Sparkles, ShoppingCart, Flame, FileText, Calendar, Lock, Settings } from 'lucide-react';
 import { useTodoStore } from '../store/store';
-import { isDark, useSettings } from '../store/settings';
 import { SettingsPanel } from './SettingsPanel';
 import { useState } from 'react';
 
@@ -13,7 +12,6 @@ export function Sidebar() {
     streak
   } = useTodoStore();
 
-  const { theme, toggleDark } = useSettings();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -99,15 +97,11 @@ export function Sidebar() {
             setIsMobileMenuOpen(false);
             setIsSettingsOpen(true);
           }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors text-text-muted hover:bg-text/5 hover:text-text"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-4 transition-colors text-text-muted hover:bg-text/5 hover:text-text"
         >
           <Settings size={18} />
           <span className="text-sm font-medium">Settings</span>
         </button>
-        <label className="flex items-center justify-between px-3 py-2.5 mb-4 cursor-pointer text-text-muted hover:text-text transition-colors">
-          <span className="text-sm font-medium">Dark Mode</span>
-          <input type="checkbox" role="switch" checked={isDark(theme)} onChange={toggleDark} className="switch" />
-        </label>
 
         <div className="flex items-center justify-center px-3">
           <div className="bg-accent rounded-lg px-4 py-2">

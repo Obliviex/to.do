@@ -41,7 +41,7 @@ p { color: var(--ink-2); text-wrap: pretty; }
 .check svg { width: .72em; margin-right: .14em; vertical-align: -.06em; fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .check path { stroke-dasharray: 26; animation: tick 4s var(--out) 1s infinite backwards; }
 @keyframes tick { 0% { stroke-dashoffset: 26; } 22%, 100% { stroke-dashoffset: 0; } }
-.here { position: relative; font: 700 1.14em/1 'Pixelify Sans', monospace; letter-spacing: 0; color: var(--deep); text-shadow: 0 0 .4em rgb(63 174 106 / .45); }
+.here { position: relative; font-weight: 800; color: var(--deep); text-shadow: 0 0 .4em rgb(63 174 106 / .45); }
 .here i { position: absolute; z-index: -1; top: .3em; width: var(--s); height: var(--s); border-radius: 0 100% 0 100%; background: #6cc48c; opacity: 0; animation: leaf linear infinite; }
 .here i:nth-of-type(3n) { background: #a9d9ba; } .here i:nth-of-type(3n + 1) { background: var(--accent); }
 @keyframes leaf { 12% { opacity: 1; } 70% { opacity: .9; } to { opacity: 0; transform: translate(var(--x), 1.9em) rotate(270deg); } }

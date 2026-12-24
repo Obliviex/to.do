@@ -61,7 +61,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={theme.id}
                 aria-pressed={settings.theme === theme.id}
-                onClick={() => settings.setTheme(theme.id)}
+                onClick={() => update({ theme: theme.id })}
                 className={`rounded-lg p-3 text-left text-xs border-2 transition-colors ${settings.theme === theme.id ? 'border-accent' : 'border-transparent'}`}
                 style={{ background: `rgb(${theme.bg})`, color: `rgb(${theme.text})` }}
               >

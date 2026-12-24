@@ -34,9 +34,6 @@ type ThemeId = (typeof THEMES)[number]['id'];
 
 export interface Settings {
   theme: ThemeId;
-  // What the Dark Mode switch goes back to.
-  lightTheme: ThemeId;
-  darkTheme: ThemeId;
   accent: string;
   font: (typeof FONTS)[number]['id'];
   weight: number;
@@ -47,8 +44,6 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   theme: 'beige',
-  lightTheme: 'beige',
-  darkTheme: 'dark',
   accent: ACCENTS[0],
   font: 'lexend',
   weight: 400,
@@ -62,7 +57,6 @@ const STORAGE_KEY = 'todo-settings';
 const STYLE_KEY = 'todo-style';
 
 const byId = <T extends { id: string }>(items: readonly T[], id: string) => items.find(item => item.id === id) ?? items[0];
-export const isDark = (theme: ThemeId) => byId(THEMES, theme).dark;
 
 function load(): Settings {
   try {
@@ -112,8 +106,6 @@ function save(settings: Settings) {
 
 interface SettingsStore extends Settings {
   update: (changes: Partial<Settings>) => void;
-  setTheme: (theme: ThemeId) => void;
-  toggleDark: () => void;
   reset: () => void;
 }
 
@@ -121,13 +113,8 @@ export const useSettings = create<SettingsStore>((set, get) => ({
   ...load(),
   update: changes => {
     set(changes);
-    const { update: _update, setTheme: _setTheme, toggleDark: _toggleDark, reset: _reset, ...settings } = get();
+    const { update: _update, reset: _reset, ...settings } = get();
     save(settings);
-  },
-  setTheme: theme => get().update(isDark(theme) ? { theme, darkTheme: theme } : { theme, lightTheme: theme }),
-  toggleDark: () => {
-    const { theme, lightTheme, darkTheme, update } = get();
-    update({ theme: isDark(theme) ? lightTheme : darkTheme });
   },
   reset: () => get().update(DEFAULTS),
 }));
