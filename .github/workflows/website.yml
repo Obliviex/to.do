@@ -1,0 +1,26 @@
+# Publishes about/ to https://obliviex.github.io/to.do/. Vercel serves it too, at /about/.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ['about/**', '.github/workflows/website.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: about
+      - id: deploy
+        uses: actions/deploy-pages@v5
