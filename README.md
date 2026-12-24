@@ -2,7 +2,7 @@
 
 A modern, minimalist todo application with Pomodoro timer integration.
 
-**Live Demo:** https://to-1sviwzn9q-obliviex.vercel.app
+**Live Demo:** https://todo-phi-silk.vercel.app
 
 ## Features
 
