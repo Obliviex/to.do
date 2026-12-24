@@ -91,6 +91,7 @@ function apply(settings: Settings) {
     'color-scheme': theme.dark ? 'dark' : 'light',
   };
   for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', `rgb(${theme.bg.replaceAll(' ', ', ')})`);
   root.classList.toggle('no-glass', !settings.glass);
 }
 

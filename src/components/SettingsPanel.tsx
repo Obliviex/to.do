@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Check, RotateCcw, X } from 'lucide-react';
+import { Check, Download, RotateCcw, X } from 'lucide-react';
+import { isInstalled, useInstallPrompt } from '../lib/install';
 import { ACCENTS, CORNERS, FONTS, SIZE, THEMES, WEIGHT, useSettings } from '../store/settings';
 
 function Group({ title, value, children }: { title: string; value?: string; children: ReactNode }) {
@@ -21,6 +22,24 @@ function Slider({ title, value, unit = '', range, onChange }: {
   return (
     <Group title={title} value={`${value}${unit}`}>
       <input type="range" aria-label={title} {...range} value={value} onChange={e => onChange(Number(e.target.value))} className="slider" />
+    </Group>
+  );
+}
+
+function InstallApp() {
+  const prompt = useInstallPrompt(state => state.prompt);
+  if (isInstalled()) return null;
+  return (
+    <Group title="Install as an app">
+      {prompt ? (
+        <button onClick={() => prompt.prompt()} className={`${optionClass(false)} w-full flex items-center justify-center gap-2`}>
+          <Download size={16} /> Install to.do
+        </button>
+      ) : (
+        <p className="text-sm text-text-muted">
+          On a Mac in Safari, choose File, then Add to Dock. On an iPhone or iPad, tap Share, then Add to Home Screen.
+        </p>
+      )}
     </Group>
   );
 }
@@ -123,6 +142,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <span className="font-medium">Glass effect</span>
           <input type="checkbox" role="switch" checked={settings.glass} onChange={e => update({ glass: e.target.checked })} className="switch" />
         </label>
+
+        <InstallApp />
 
         <div className="flex items-center justify-between text-sm text-text-muted">
           <button onClick={settings.reset} className="flex items-center gap-2 hover:text-text transition-colors">

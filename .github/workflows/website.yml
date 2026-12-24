@@ -19,6 +19,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # Browsers keep these files for a while; a new address per version gets the new ones.
+      - run: sed -i -E "s#(\./(style\.css|site\.js|img/[a-z-]+\.(jpg|png)))#\1?v=${GITHUB_SHA::8}#g" about/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: about
