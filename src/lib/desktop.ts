@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 
-// Only there in the Mac app; see desktop/preload.cjs.
+// Only there in the Mac and Windows apps; see desktop/preload.cjs.
 interface Desktop {
+  windows: boolean;
+  setWindowButtons: (light: boolean) => void;
   checkUpdate: () => Promise<UpdateCheck>;
   downloadUpdate: () => Promise<boolean>;
   installUpdate: () => Promise<boolean>;

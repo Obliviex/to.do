@@ -34,6 +34,12 @@
       "electronLanguages": ["en"],
       "target": [{ "target": "dmg", "arch": ["arm64"] }]
     },
-    "dmg": { "artifactName": "to.do.dmg", "title": "to.do", "writeUpdateInfo": false }
+    "dmg": { "artifactName": "to.do.dmg", "title": "to.do", "writeUpdateInfo": false },
+    "win": {
+      "icon": "icon-windows.png",
+      "electronLanguages": ["en-US"],
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
+    },
+    "nsis": { "artifactName": "to.do-Setup.exe", "oneClick": true, "perMachine": false, "deleteAppDataOnUninstall": false, "differentialPackage": false }
   }
 }

@@ -1,8 +1,9 @@
 // Update check against the public GitHub releases, a verified download, and
 // the install. The window asks for the download as soon as a check finds
-// something, so it is usually ready before anyone looks. The new app is copied
-// next to the running one, the two trade places, and the app reopens. Where that isn't possible (no write access, or
-// running straight from the DMG) the DMG opens for a manual install instead.
+// something, so it is usually ready before anyone looks. On a Mac the new app is
+// copied next to the running one, the two trade places, and the app reopens. On
+// Windows the installer does that. Where it isn't possible (no write access, or
+// running straight from the DMG) the download opens for a manual install instead.
 import { app, ipcMain, net, shell } from 'electron'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -11,12 +12,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const REPO = 'Obliviex/to.do'
-const ASSET = 'to.do.dmg'
+const WINDOWS = process.platform === 'win32'
+const ASSET = WINDOWS ? 'to.do-Setup.exe' : 'to.do.dmg'
+const TYPE = path.extname(ASSET)
 const STAGE = '.to.do-update-'
 const sh = promisify(execFile)
 
 let found = null // the newer release, once a check has seen one
-let ready = null // path of its downloaded, verified DMG
+let ready = null // path of its downloaded, verified file
 let downloading = null
 let installing = null
 
@@ -61,9 +64,9 @@ async function sha256Of(file) {
 async function download(onProgress) {
   const { version, url, sha256, size } = found
   const dir = updatesDir()
-  const file = path.join(dir, `to.do-${version}.dmg`)
+  const file = path.join(dir, `to.do-${version}${TYPE}`)
   if (fs.existsSync(file) && await sha256Of(file) === sha256) {
-    ready = { version, file }
+    ready = { version, file, sha256 }
     return
   }
   // anything else in there is an older version or half a download
@@ -92,7 +95,7 @@ async function download(onProgress) {
   }
   await out.close()
   await fs.promises.rename(part, file)
-  ready = { version, file }
+  ready = { version, file, sha256 }
 }
 
 // The .app this process runs from, or null when it can't replace itself:
@@ -106,6 +109,7 @@ function ownBundle() {
 }
 
 async function canReplaceSelf() {
+  if (WINDOWS) return app.isPackaged // the installer only writes to this user's own folder
   const bundle = ownBundle()
   if (!bundle) return false
   return fs.promises.access(path.dirname(bundle), fs.constants.W_OK).then(() => true, () => false)
@@ -152,6 +156,15 @@ async function replaceSelf({ version, file }) {
   return current
 }
 
+// Starts the installer without its window. It waits for the app to close, puts the
+// new version in its place and opens it.
+async function runInstaller({ file, sha256 }) {
+  if (await sha256Of(file) !== sha256) throw new Error('the download was changed')
+  const installer = spawn(file, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
+  await new Promise((resolve, reject) => installer.once('spawn', resolve).once('error', reject))
+  installer.unref()
+}
+
 // Waits for this process to end, then opens the app again.
 function reopen(bundle) {
   const script = 'i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt 300 ]; do sleep 0.1; i=$((i+1)); done; ' +
@@ -163,7 +176,7 @@ function reopen(bundle) {
 // a download that has been installed by now, whichever way that happened.
 async function removeOldVersion() {
   for (const f of await fs.promises.readdir(updatesDir()).catch(() => [])) {
-    const version = f.match(/(\d+\.\d+\.\d+)\.dmg$/)?.[1]
+    const version = f.match(/(\d+\.\d+\.\d+)\.(?:dmg|exe)$/)?.[1]
     if (version && !isNewer(version, app.getVersion())) await fs.promises.rm(path.join(updatesDir(), f), { force: true })
   }
   const bundle = ownBundle()
@@ -197,9 +210,10 @@ export function registerUpdates() {
   // true: replaced, and the app is closing to reopen as the new version
   ipcMain.handle('update:install', async () => {
     if (!ready) return false
-    installing ||= replaceSelf(ready).finally(() => { installing = null })
+    installing ||= (WINDOWS ? runInstaller(ready) : replaceSelf(ready)).finally(() => { installing = null })
     try {
-      reopen(await installing)
+      const bundle = await installing
+      if (!WINDOWS) reopen(bundle)
       app.quit()
       return true
     } catch (err) {
@@ -207,7 +221,7 @@ export function registerUpdates() {
       return false
     }
   })
-  // The app has to be closed before Finder can replace it.
+  // The app has to be closed before it can be replaced.
   ipcMain.handle('update:manual', async () => {
     if (!ready) return false
     const file = path.join(app.getPath('downloads'), path.basename(ready.file))

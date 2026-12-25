@@ -1,0 +1,67 @@
+# Builds the Windows app and tries it out on Windows. The tested file is kept as "to.do-windows".
+# To test updating as well, give the version that is already on the releases page.
+name: Windows app
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+    inputs:
+      update_to:
+        description: Also test updating to this released version, like 1.2.0
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run dist -- --win
+        working-directory: desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: to.do-windows
+          path: desktop/release/to.do-Setup.exe
+          if-no-files-found: error
+      - if: inputs.update_to
+        shell: bash
+        working-directory: desktop
+        run: npx electron-builder --win --publish never -c.extraMetadata.version=0.9.0 -c.directories.output=old
+      - if: inputs.update_to
+        uses: actions/upload-artifact@v7
+        with:
+          name: old
+          path: desktop/old/to.do-Setup.exe
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - run: node desktop/test-windows.js files/to.do-windows/to.do-Setup.exe pictures
+      - if: inputs.update_to
+        run: node desktop/test-windows.js files/old/to.do-Setup.exe pictures ${{ inputs.update_to }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures

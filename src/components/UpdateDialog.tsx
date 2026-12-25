@@ -80,7 +80,7 @@ function Dialog({ info, ready, now }: { info: UpdateInfo; ready: boolean; now: b
             <p role="alert">The app couldn't replace itself, so this update needs one step from you:</p>
             <ol className="list-decimal pl-5 space-y-1">
               <li>The app closes and the update opens.</li>
-              <li>Drag to.do into Applications and choose Replace.</li>
+              <li>{window.desktop?.windows ? 'If Windows asks, choose More info, then Run anyway.' : 'Drag to.do into Applications and choose Replace.'}</li>
               <li>Open the app again. Your tasks and settings stay as they are.</li>
             </ol>
           </>

@@ -20,7 +20,8 @@ const afterTouchId = (reason, getSecret) => async () => {
 }
 
 export function registerTouchId() {
-  ipcMain.handle('touch-id:available', () => systemPreferences.canPromptTouchID())
+  ipcMain.handle('touch-id:available', () => process.platform === 'darwin' && systemPreferences.canPromptTouchID())
+  if (process.platform !== 'darwin') return
   ipcMain.handle('touch-id:create', afterTouchId('turn on Touch ID for your private tab', async () => {
     const secret = randomBytes(32)
     await fs.writeFile(file(), await safeStorage.encryptStringAsync(secret.toString('base64')), { mode: 0o600 })

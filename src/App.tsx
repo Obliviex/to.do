@@ -7,6 +7,7 @@ import { WritingMode } from './components/WritingMode';
 import { PrivateView } from './components/PrivateView';
 import { UpdateDialog } from './components/UpdateDialog';
 import { useTodoStore } from './store/store';
+import { THEMES, useSettings } from './store/settings';
 
 function App() {
   const { loadTasks, loadLists, currentView, timerMode } = useTodoStore();
@@ -15,6 +16,11 @@ function App() {
     loadTasks();
     loadLists();
   }, [loadTasks, loadLists]);
+
+  // Windows draws its window buttons over the page, so they have to stand out from it.
+  const theme = useSettings(state => state.theme);
+  const lightButtons = currentView === 'timer' || THEMES.some(({ id, dark }) => id === theme && dark);
+  useEffect(() => window.desktop?.setWindowButtons(lightButtons), [lightButtons]);
 
   const getBackgroundColor = () => {
     switch (timerMode) {

@@ -219,7 +219,7 @@
   accent-color: rgb(var(--accent));
 }
 
-/* The Mac app has no title bar: a strip along the top moves the window and holds its buttons. */
+/* The Mac and Windows apps have no title bar: a strip along the top moves the window and holds its buttons. */
 .desktop #root > div {
   padding-top: 1.75rem;
 }
