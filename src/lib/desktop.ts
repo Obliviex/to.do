@@ -53,6 +53,7 @@ export async function checkForUpdate() {
 
 if (window.desktop) {
   document.documentElement.classList.add('desktop');
+  document.documentElement.classList.toggle('windows', window.desktop.windows);
   let last = 0;
   const check = () => { last = Date.now(); checkForUpdate(); };
   check();

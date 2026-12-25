@@ -240,3 +240,8 @@
 .desktop dialog {
   -webkit-app-region: no-drag;
 }
+
+/* Windows has its window buttons at the top right, where this panel opens. */
+.windows .settings-panel {
+  top: 2.5rem;
+}
