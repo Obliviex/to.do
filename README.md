@@ -23,6 +23,8 @@ A modern, minimalist todo application with Pomodoro timer integration.
 - **Search & Sort**: Filter tasks by search query and sort by date or name
 - **Responsive Design**: Works seamlessly on desktop and mobile
 - **Local-First**: All data stored locally using IndexedDB (Dexie.js)
+- **Sync**: Optional, with a code instead of an account. Tasks are encrypted on the device with a key made from the code.
+  `api/sync.ts` keeps the encrypted copy in a Redis database (Upstash, connected to the Vercel project)
 
 ## Tech Stack
 

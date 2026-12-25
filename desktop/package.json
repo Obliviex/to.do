@@ -1,7 +1,7 @@
 {
   "name": "to.do",
   "productName": "to.do",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "A calm to-do list with a focus timer, a daily schedule and a private tab.",
   "private": true,
   "type": "module",

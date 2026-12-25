@@ -1,5 +1,5 @@
 import Dexie from 'dexie';
-import type { Table } from 'dexie';
+import type { Table, Transaction } from 'dexie';
 
 export interface Task {
   id?: number;
@@ -14,6 +14,11 @@ export interface Task {
   scheduledTime?: string;
   completedAt?: Date;
   createdAt: Date;
+  // Filled in by the database: the same id on every synced device, and the last change.
+  uid?: string;
+  changedAt?: number;
+  // For a subtask that came from another device after its main task was deleted.
+  parentUid?: string;
 }
 
 export interface TaskList {
@@ -38,13 +43,26 @@ export interface EncryptedTask {
   id: string;
   iv: BufferSource;
   data: ArrayBuffer;
+  changedAt?: number;
 }
+
+// Remembers that a task is gone, so another device doesn't bring it back.
+export interface DeletedTask {
+  uid: string;
+  at: number;
+  isPrivate: boolean;
+}
+
+// Marks a transaction whose tasks bring their own time of change.
+const kept = new WeakSet<Transaction>();
+export const keepTimes = (tx: Transaction) => { kept.add(tx); };
 
 export class TodoDatabase extends Dexie {
   tasks!: Table<Task>;
   lists!: Table<TaskList>;
   vault!: Table<Vault, string>;
   privateTasks!: Table<EncryptedTask, string>;
+  deleted!: Table<DeletedTask, string>;
 
   constructor() {
     super('TodoDatabase');
@@ -56,7 +74,55 @@ export class TodoDatabase extends Dexie {
       vault: 'id',
       privateTasks: 'id'
     });
+    this.version(10).stores({ deleted: 'uid' }).upgrade(async tx => {
+      keepTimes(tx);
+      await tx.table('tasks').toCollection().modify((task: Task) => {
+        task.uid = crypto.randomUUID();
+        task.changedAt = task.createdAt?.getTime() ?? 1;
+      });
+      await tx.table('privateTasks').toCollection().modify({ changedAt: 1 });
+    });
   }
 }
 
 export const db = new TodoDatabase();
+
+let changed = () => {};
+export const onLocalChange = (callback: () => void) => { changed = callback; };
+
+// Notes when something changed.
+const stamp = (previous = 0) => Math.max(Date.now(), previous + 1);
+db.tasks.hook('creating', (_id, task, tx) => {
+  if (kept.has(tx)) return;
+  task.uid = crypto.randomUUID();
+  task.changedAt = stamp();
+  changed();
+});
+db.privateTasks.hook('creating', (_id, task, tx) => {
+  if (kept.has(tx)) return;
+  task.changedAt = stamp();
+  changed();
+});
+const onUpdating = (_changes: object, _id: unknown, before: Task | EncryptedTask, tx: Transaction) => {
+  if (kept.has(tx)) return;
+  changed();
+  return { changedAt: stamp(before.changedAt) };
+};
+db.tasks.hook('updating', onUpdating);
+db.privateTasks.hook('updating', onUpdating);
+
+export const deleteTask = (id: number) => db.transaction('rw', db.tasks, db.deleted, async () => {
+  const task = await db.tasks.get(id);
+  if (!task) return;
+  await db.deleted.put({ uid: task.uid!, at: stamp(task.changedAt), isPrivate: false });
+  await db.tasks.delete(id);
+  changed();
+});
+
+export const deletePrivateTask = (id: string) => db.transaction('rw', db.privateTasks, db.deleted, async () => {
+  const task = await db.privateTasks.get(id);
+  if (!task) return;
+  await db.deleted.put({ uid: id, at: stamp(task.changedAt), isPrivate: true });
+  await db.privateTasks.delete(id);
+  changed();
+});

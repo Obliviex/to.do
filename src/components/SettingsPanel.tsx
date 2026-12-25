@@ -1,21 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { Check, Download, RotateCcw, X } from 'lucide-react';
 import { checkForUpdate, useUpdate } from '../lib/desktop';
 import { isInstalled, useInstallPrompt } from '../lib/install';
+import { SyncSettings } from './SyncSettings';
+import { Group, optionClass } from './settingsParts';
 import { ACCENTS, CORNERS, FONTS, SIZE, THEMES, WEIGHT, useSettings } from '../store/settings';
-
-function Group({ title, value, children }: { title: string; value?: string; children: ReactNode }) {
-  return (
-    <section className="mb-7">
-      <div className="flex justify-between mb-3 text-sm">
-        <h3 className="font-medium">{title}</h3>
-        {value && <span className="text-text-muted">{value}</span>}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 function Slider({ title, value, unit = '', range, onChange }: {
   title: string; value: number; unit?: string; range: typeof SIZE; onChange: (value: number) => void;
@@ -69,9 +58,6 @@ function Updates() {
     </Group>
   );
 }
-
-const optionClass = (selected: boolean) =>
-  `rounded-lg px-3 py-2.5 text-sm transition-colors ${selected ? 'bg-accent text-on-accent' : 'pane hover:text-accent'}`;
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const settings = useSettings();
@@ -174,6 +160,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <input type="checkbox" role="switch" checked={settings.quote} onChange={e => update({ quote: e.target.checked })} className="switch" />
         </label>
 
+        <SyncSettings />
         <InstallApp />
         <Updates />
 

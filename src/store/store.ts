@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { db } from '../db/db';
+import { db, deleteTask } from '../db/db';
 import type { Task, TaskList } from '../db/db';
 
 interface TodoStore {
@@ -87,7 +87,7 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
   },
 
   deleteTask: async (id: number) => {
-    await db.tasks.delete(id);
+    await deleteTask(id);
     set(state => ({
       tasks: state.tasks.filter(task => task.id !== id)
     }));
@@ -127,7 +127,7 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
   deleteList: async (id: number) => {
     await db.lists.delete(id);
     // Delete all tasks in this list
-    await db.tasks.where('listId').equals(id).delete();
+    for (const taskId of await db.tasks.where('listId').equals(id).primaryKeys()) await deleteTask(taskId);
     set(state => ({
       lists: state.lists.filter(list => list.id !== id),
       tasks: state.tasks.filter(task => task.listId !== id),

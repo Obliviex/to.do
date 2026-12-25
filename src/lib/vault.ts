@@ -1,4 +1,5 @@
 import { db } from '../db/db';
+export { deletePrivateTask } from '../db/db';
 import './desktop';
 import type { WrappedKey } from '../db/db';
 
@@ -16,7 +17,7 @@ export interface PrivateTask {
 
 export const MIN_PASSWORD_LENGTH = 8;
 
-const VAULT_ID = 'main';
+export const VAULT_ID = 'main';
 const PBKDF2_ITERATIONS = 600_000;
 const AES = { name: 'AES-GCM', length: 256 } as const;
 
@@ -169,5 +170,3 @@ export async function savePrivateTask(key: CryptoKey, task: PrivateTask) {
   );
   await db.privateTasks.put({ id: task.id, iv, data });
 }
-
-export const deletePrivateTask = (id: string) => db.privateTasks.delete(id);

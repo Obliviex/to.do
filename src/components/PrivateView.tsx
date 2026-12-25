@@ -7,6 +7,7 @@ import {
   unlockWithPassword, unlockWithTouchId,
 } from '../lib/vault';
 import type { PrivateTask } from '../lib/vault';
+import { useSync } from '../lib/sync';
 
 type Priority = PrivateTask['priority'];
 
@@ -36,6 +37,7 @@ export function PrivateView() {
 }
 
 function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
+  const arrived = useSync(state => state.arrived);
   const [status, setStatus] = useState<{ exists: boolean; touchId: boolean } | null>(null);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -44,7 +46,7 @@ function LockScreen({ onUnlock }: { onUnlock: (key: CryptoKey) => void }) {
 
   useEffect(() => {
     getVaultStatus().then(setStatus, e => setError(errorMessage(e)));
-  }, []);
+  }, [arrived]);
 
   const unlock = async (getKey: () => Promise<CryptoKey>) => {
     setError('');
@@ -148,6 +150,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
 }
 
 function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () => void }) {
+  const arrived = useSync(state => state.arrived);
   const [tasks, setTasks] = useState<PrivateTask[]>([]);
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<Priority>('medium');
@@ -157,6 +160,9 @@ function PrivateTasks({ vaultKey, onLock }: { vaultKey: CryptoKey; onLock: () =>
 
   useEffect(() => {
     loadPrivateTasks(vaultKey).then(setTasks, () => setError("Your private tasks couldn't be opened."));
+  }, [vaultKey, arrived]);
+
+  useEffect(() => {
     Promise.all([getVaultStatus(), isTouchIdAvailable()])
       .then(([status, available]) => setCanAddTouchId(available && !status.touchId), () => {});
   }, [vaultKey]);
