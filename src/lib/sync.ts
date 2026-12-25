@@ -12,6 +12,8 @@ import { VAULT_ID } from './vault';
 const SERVER = window.desktop ? 'https://todo-phi-silk.vercel.app/api/sync' : '/api/sync';
 const STORAGE_KEY = 'todo-sync-code';
 const CHECK_EVERY_MS = 20_000;
+// While another window is in use. Coming back checks right away.
+const CHECK_AWAY_MS = 2 * 60_000;
 const AFTER_CHANGE_MS = 1_000;
 const TRIES = 5;
 // The parent of a subtask whose own task was deleted: nothing, but it is still a subtask.
@@ -156,6 +158,7 @@ let known: { version: string; copy: Copy } | null = null;
 let running: Promise<void> | null = null;
 let again = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let lastTry = 0;
 
 async function exchange(lock: Lock, isNew: boolean) {
   for (let tries = 0; tries < TRIES; tries++) {
@@ -190,6 +193,7 @@ export function syncNow() {
     return running;
   }
   clearTimeout(timer);
+  lastTry = Date.now();
   const current = lock;
   useSync.setState({ busy: true });
   running = exchange(current, false).then(
@@ -260,7 +264,10 @@ export async function deleteSyncedCopy() {
 onLocalChange(syncSoon);
 const savedCode = useSync.getState().code;
 if (savedCode) lockFrom(savedCode).then(made => { lock = made; return syncNow(); });
-setInterval(() => { if (!document.hidden) syncNow(); }, CHECK_EVERY_MS);
+setInterval(() => {
+  if (document.hidden) return;
+  if (document.hasFocus() || Date.now() - lastTry >= CHECK_AWAY_MS) syncNow();
+}, CHECK_EVERY_MS);
 document.addEventListener('visibilitychange', () => { syncNow(); });
 window.addEventListener('focus', () => { syncNow(); });
 window.addEventListener('online', () => { syncNow(); });
