@@ -5,7 +5,8 @@ import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const [setup, pictures, updateTo] = process.argv.slice(2)
+const [setup, pictures] = process.argv.slice(2, 4).map((p) => path.resolve(p))
+const updateTo = process.argv[4]
 const exe = path.join(process.env.LOCALAPPDATA, 'Programs', 'to.do', 'to.do.exe')
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const powershell = (script) => execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).trim()
@@ -49,7 +50,7 @@ async function close() {
 const picture = (name) => powershell(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing
   $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height
   [Drawing.Graphics]::FromImage($b).CopyFromScreen($s.Location, [Drawing.Point]::Empty, $s.Size)
-  $b.Save('${path.resolve(pictures, name)}.png')`)
+  $b.Save('${path.join(pictures, name)}.png')`)
 
 console.log(powershell(`(Get-CimInstance Win32_OperatingSystem).Caption`), process.arch)
 execFileSync(setup, ['/S'])

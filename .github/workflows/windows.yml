@@ -56,10 +56,16 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v8
         with:
-          path: files
-      - run: node desktop/test-windows.js files/to.do-windows/to.do-Setup.exe pictures
+          name: to.do-windows
+          path: new
+      - run: node desktop/test-windows.js new/to.do-Setup.exe pictures
       - if: inputs.update_to
-        run: node desktop/test-windows.js files/old/to.do-Setup.exe pictures ${{ inputs.update_to }}
+        uses: actions/download-artifact@v8
+        with:
+          name: old
+          path: old
+      - if: inputs.update_to
+        run: node desktop/test-windows.js old/to.do-Setup.exe pictures ${{ inputs.update_to }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:
