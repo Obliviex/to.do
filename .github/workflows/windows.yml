@@ -2,8 +2,6 @@
 # To test updating as well, give the version that is already on the releases page.
 name: Windows app
 on:
-  push:
-    branches: [windows]
   workflow_dispatch:
     inputs:
       update_to:
