@@ -160,6 +160,11 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <input type="checkbox" role="switch" checked={settings.quote} onChange={e => update({ quote: e.target.checked })} className="switch" />
         </label>
 
+        <label className="flex items-center justify-between mb-7 text-sm cursor-pointer">
+          <span className="font-medium">Reminder sound</span>
+          <input type="checkbox" role="switch" checked={settings.alarmSound} onChange={e => update({ alarmSound: e.target.checked })} className="switch" />
+        </label>
+
         <SyncSettings />
         <InstallApp />
         <Updates />

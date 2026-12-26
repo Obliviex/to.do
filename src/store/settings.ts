@@ -41,6 +41,7 @@ export interface Settings {
   corners: (typeof CORNERS)[number]['id'];
   glass: boolean;
   quote: boolean;
+  alarmSound: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -52,6 +53,7 @@ const DEFAULTS: Settings = {
   corners: 'soft',
   glass: true,
   quote: true,
+  alarmSound: true,
 };
 
 const STORAGE_KEY = 'todo-settings';

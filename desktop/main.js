@@ -3,6 +3,7 @@
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } from 'electron'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { keepForAlarms, registerAlarms } from './alarms.js'
 import { registerTouchId } from './touch-id.js'
 import { registerUpdates } from './update.js'
 
@@ -44,7 +45,8 @@ function createWindow() {
     backgroundColor: '#f5f0e6',
     webPreferences: {
       preload: path.join(import.meta.dirname, 'preload.cjs'),
-      backgroundThrottling: false // the focus timer keeps time behind other windows
+      backgroundThrottling: false, // the focus timer keeps time behind other windows
+      autoplayPolicy: 'no-user-gesture-required' // a reminder rings even if nothing was clicked yet
     }
   })
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -54,6 +56,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (event) => {
     if (!event.url.startsWith(`${ORIGIN}/`)) event.preventDefault()
   })
+  keepForAlarms(win)
   win.loadURL(`${ORIGIN}/`)
 }
 
@@ -65,7 +68,7 @@ else {
   app.on('second-instance', () => {
     const [win] = BrowserWindow.getAllWindows()
     if (win?.isMinimized()) win.restore()
-    win?.focus()
+    win?.show()
   })
   app.whenReady().then(() => {
     // Windows needs no menu bar: copy, paste and undo work without one
@@ -74,8 +77,13 @@ else {
     serveFiles()
     registerTouchId()
     registerUpdates()
+    registerAlarms()
     createWindow()
-    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow() })
+    app.on('activate', () => {
+      const [win] = BrowserWindow.getAllWindows()
+      if (win) win.show()
+      else createWindow()
+    })
   })
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 }

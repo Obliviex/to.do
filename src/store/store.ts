@@ -15,7 +15,7 @@ interface TodoStore {
   
   loadTasks: () => Promise<void>;
   loadLists: () => Promise<void>;
-  addTask: (title: string, listId: number, isFun?: boolean, isWantToBuy?: boolean, parentTaskId?: number, priority?: 'low' | 'medium' | 'high', isScheduled?: boolean, scheduledTime?: string) => Promise<void>;
+  addTask: (title: string, listId: number, isFun?: boolean, isWantToBuy?: boolean, parentTaskId?: number, priority?: 'low' | 'medium' | 'high', isScheduled?: boolean, scheduledTime?: string, remindAt?: number) => Promise<void>;
   updateTask: (id: number, updates: Partial<Task>) => Promise<void>;
   deleteTask: (id: number) => Promise<void>;
   toggleTaskComplete: (id: number) => Promise<void>;
@@ -60,7 +60,7 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
     set({ lists });
   },
 
-  addTask: async (title: string, listId: number, isFun = false, isWantToBuy = false, parentTaskId?: number, priority?: 'low' | 'medium' | 'high', isScheduled = false, scheduledTime?: string) => {
+  addTask: async (title: string, listId: number, isFun = false, isWantToBuy = false, parentTaskId?: number, priority?: 'low' | 'medium' | 'high', isScheduled = false, scheduledTime?: string, remindAt?: number) => {
     const task = {
       title,
       completed: false,
@@ -71,7 +71,8 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
       parentTaskId,
       priority: priority || 'medium',
       isScheduled,
-      scheduledTime
+      scheduledTime,
+      remindAt
     };
     const id = await db.tasks.add(task);
     set(state => ({ tasks: [...state.tasks, { ...task, id }] }));
@@ -97,8 +98,9 @@ export const useTodoStore = create<TodoStore>((set, get) => ({
     const task = get().tasks.find(t => t.id === id);
     if (!task) return;
 
-    const updates = {
+    const updates: Partial<Task> = {
       completed: !task.completed,
+      remindAt: undefined,
       completedAt: !task.completed ? new Date() : undefined
     };
 

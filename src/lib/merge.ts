@@ -14,6 +14,7 @@ export interface SyncedTask {
   isScheduled?: boolean;
   scheduledTime?: string;
   completedAt?: number;
+  remindAt?: number;
   createdAt: number;
 }
 export interface SyncedPrivateTask { iv: string; data: string }

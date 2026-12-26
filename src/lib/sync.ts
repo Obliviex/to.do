@@ -67,6 +67,9 @@ const toSynced = (task: Task, uids: Map<number, string>): SyncedTask => ({
   isScheduled: task.isScheduled,
   scheduledTime: task.scheduledTime,
   completedAt: task.completedAt?.getTime(),
+  // Has to stay right before createdAt: when a device with an older version hands back the
+  // same change without it, merging then picks the copy that still has the reminder.
+  remindAt: task.remindAt,
   createdAt: task.createdAt?.getTime() ?? 0,
 });
 

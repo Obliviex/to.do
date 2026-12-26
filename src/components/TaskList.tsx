@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type React from 'react';
-import { Plus, Search, SortAsc, Check, X, Pencil, Trash2, Minus } from 'lucide-react';
+import { AlarmClock, Plus, Search, SortAsc, Check, X, Pencil, Trash2, Minus } from 'lucide-react';
 import { useTodoStore } from '../store/store';
 import { useSettings } from '../store/settings';
 import { DailyQuote } from './DailyQuote';
+import { ReminderPicker } from './ReminderPicker';
+import { describeTime } from '../lib/reminders';
 
 export function TaskList() {
   const showQuote = useSettings(state => state.quote);
@@ -32,6 +34,7 @@ export function TaskList() {
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<number>>(new Set());
   const [taskPriority, setTaskPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [taskTime, setTaskTime] = useState('');
+  const [remindAt, setRemindAt] = useState<number>();
 
   const filteredTasks = tasks
     .filter(task => {
@@ -79,23 +82,25 @@ export function TaskList() {
       undefined,
       taskPriority,
       currentView === 'schedule' ? true : false,
-      taskTime || undefined
+      taskTime || undefined,
+      remindAt
     );
     setNewTaskTitle('');
     setIsFunTask(false);
     setIsWantToBuyTask(false);
     setTaskPriority('medium');
     setTaskTime('');
+    setRemindAt(undefined);
   };
 
-  const handleAddSubcategory = async () => {
-    if (!subcategoryTitle.trim() || !selectedTaskId) return;
-    const listId = lists[0]?.id || 1;
-    await addTask(subcategoryTitle, listId, false, false, selectedTaskId);
+  const handleAddSubcategory = async (e: React.FormEvent<HTMLFormElement>, taskId: number) => {
+    e.preventDefault();
+    // Back to the empty box, ready for the next one.
+    e.currentTarget.querySelector('input')?.focus();
+    if (!subcategoryTitle.trim() || selectedTaskId !== taskId) return;
+    // Emptied before saving, so typing on right away isn't lost.
     setSubcategoryTitle('');
-    setSelectedTaskId(null);
-    // Expand the task to show the new subcategory
-    setExpandedTaskIds(prev => new Set([...prev, selectedTaskId]));
+    await addTask(subcategoryTitle, lists[0]?.id || 1, false, false, taskId);
   };
 
   const handleEditStart = (task: any) => {
@@ -230,6 +235,7 @@ export function TaskList() {
                 className="px-3 py-2 field"
               />
             )}
+            <ReminderPicker value={remindAt} onChange={setRemindAt} startsAt={taskTime} />
           </div>
         </form>
       )}
@@ -243,7 +249,9 @@ export function TaskList() {
             </p>
           </div>
         ) : (
-          filteredTasks.map((task) => (
+          filteredTasks.map((task) => {
+            const subcategories = tasks.filter(t => t.parentTaskId === task.id);
+            return (
             <div
               key={task.id}
               className={`pane rounded-card p-4 flex items-start gap-4 transition-all relative ${
@@ -302,14 +310,19 @@ export function TaskList() {
                   </button>
                 </div>
               ) : (
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-sm block ${task.completed ? 'line-through text-text-muted' : 'text-text'}`}>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className={`text-sm block min-w-0 break-words ${task.completed ? 'line-through text-text-muted' : 'text-text'}`}>
                       {task.title}
                     </span>
                     {task.scheduledTime && (
                       <span className="text-xs text-text-muted font-mono">
                         {task.scheduledTime}
+                      </span>
+                    )}
+                    {task.remindAt && (
+                      <span className="shrink-0 flex items-center gap-1 text-xs text-accent">
+                        <AlarmClock size={12} /> {describeTime(task.remindAt)}
                       </span>
                     )}
                   </div>
@@ -335,14 +348,14 @@ export function TaskList() {
                       {expandedTaskIds.has(task.id!) ? <Minus size={12} /> : <Plus size={12} />}
                     </button>
                     <span className="text-text-muted text-xs">
-                      {expandedTaskIds.has(task.id!) ? 'Collapse' : 'Add subcategories'}
+                      {expandedTaskIds.has(task.id!) ? 'Collapse' : subcategories.length ? `${subcategories.length} ${subcategories.length === 1 ? 'subcategory' : 'subcategories'}` : 'Add subcategories'}
                     </span>
                   </div>
 
                   {/* Subcategories - show when expanded */}
                   {expandedTaskIds.has(task.id!) && (
                     <div className="mt-3 space-y-2">
-                      {tasks.filter(t => t.parentTaskId === task.id).map((subcategory) => (
+                      {subcategories.map((subcategory) => (
                         <div key={subcategory.id} className="ml-4 flex items-center gap-2">
                           <span className="text-text-muted text-sm">-</span>
                           {editingId === subcategory.id ? (
@@ -399,24 +412,23 @@ export function TaskList() {
                         </div>
                       ))}
                       {/* Inline add subcategory input */}
-                      <div className="ml-4 flex items-center gap-2">
-                        <span className="text-text-muted text-sm">+</span>
+                      <form onSubmit={e => handleAddSubcategory(e, task.id!)} className="ml-4 flex items-center gap-2">
                         <input
                           type="text"
-                          placeholder="Add subcategory..."
+                          aria-label="New subcategory"
+                          placeholder={subcategories.length ? 'Add another...' : 'Add a subcategory...'}
                           value={selectedTaskId === task.id ? subcategoryTitle : ''}
                           onChange={(e) => {
                             setSubcategoryTitle(e.target.value);
-                            setSelectedTaskId(task.id || null);
+                            setSelectedTaskId(task.id!);
                           }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              handleAddSubcategory();
-                            }
-                          }}
-                          className="flex-1 px-2 py-1 text-sm field"
+                          className="flex-1 min-w-0 px-3 py-1.5 text-sm field"
+                          autoFocus
                         />
-                      </div>
+                        <button type="submit" className="shrink-0 px-3 py-1.5 bg-accent text-on-accent rounded-lg hover:bg-accent-hover transition-colors flex items-center gap-1 text-sm font-medium">
+                          <Plus size={14} /> Add
+                        </button>
+                      </form>
                     </div>
                   )}
                 </div>
@@ -424,6 +436,9 @@ export function TaskList() {
 
               {editingId !== task.id && (
                 <div className="flex gap-2">
+                  {!task.completed && (
+                    <ReminderPicker compact value={task.remindAt} onChange={time => updateTask(task.id!, { remindAt: time })} startsAt={task.scheduledTime} />
+                  )}
                   <button
                     onClick={() => handleEditStart(task)}
                     className="p-2 text-text-muted hover:text-text hover:bg-text/5 rounded transition-colors"
@@ -439,7 +454,8 @@ export function TaskList() {
                 </div>
               )}
             </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>

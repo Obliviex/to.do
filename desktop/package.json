@@ -1,7 +1,7 @@
 {
   "name": "to.do",
   "productName": "to.do",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A calm to-do list with a focus timer, a daily schedule and a private tab.",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "appId": "io.github.obliviex.todo",
     "productName": "to.do",
     "directories": { "output": "release" },
-    "files": ["main.js", "update.js", "touch-id.js", "preload.cjs", "app/**/*"],
+    "files": ["main.js", "update.js", "touch-id.js", "preload.cjs", "alarms.js", "icon-windows.png", "app/**/*"],
     "electronFuses": {
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,

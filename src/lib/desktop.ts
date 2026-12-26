@@ -4,6 +4,8 @@ import { create } from 'zustand';
 interface Desktop {
   windows: boolean;
   setWindowButtons: (light: boolean) => void;
+  setAlarms: (waiting: boolean) => void;
+  ring: () => void;
   checkUpdate: () => Promise<UpdateCheck>;
   downloadUpdate: () => Promise<boolean>;
   installUpdate: () => Promise<boolean>;

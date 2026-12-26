@@ -13,6 +13,7 @@ A modern, minimalist todo application with Pomodoro timer integration.
 ## Features
 
 - Task management with add, edit, delete, and complete functionality
+- Reminders: an alarm on any task, with sound, a notification and 10 more minutes if you need them
 - Pomodoro timer with customizable duration
 - Multiple timer modes: Pomodoro (25 min), Short Break (5 min), Long Break (10 min)
 - Custom timer duration input (1-120 minutes)

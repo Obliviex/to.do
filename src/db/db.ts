@@ -12,6 +12,8 @@ export interface Task {
   priority?: 'low' | 'medium' | 'high';
   isScheduled?: boolean;
   scheduledTime?: string;
+  // When the alarm rings. Gone once it has been answered.
+  remindAt?: number;
   completedAt?: Date;
   createdAt: Date;
   // Filled in by the database: the same id on every synced device, and the last change.

@@ -5,6 +5,7 @@ import { StatsCard } from './components/StatsCard';
 import { PomodoroTimer } from './components/PomodoroTimer';
 import { WritingMode } from './components/WritingMode';
 import { PrivateView } from './components/PrivateView';
+import { AlarmDialog } from './components/AlarmDialog';
 import { UpdateDialog } from './components/UpdateDialog';
 import { useTodoStore } from './store/store';
 import { THEMES, useSettings } from './store/settings';
@@ -59,6 +60,7 @@ function App() {
         )}
       </main>
       <UpdateDialog />
+      <AlarmDialog />
     </div>
   );
 }

@@ -212,6 +212,27 @@
   background: rgb(0 0 0 / 0.25);
 }
 
+.alarm-dialog:focus {
+  outline: none;
+}
+
+.alarm-bell svg {
+  animation: ring 1.2s ease-in-out infinite;
+}
+
+@keyframes ring {
+  0%, 50%, 100% { transform: none; }
+  10%, 30% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+}
+
+.reminder-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  background-color: rgb(var(--card) / 0.92);
+}
+
 .update-progress {
   display: block;
   width: 100%;
@@ -237,7 +258,8 @@
 }
 
 .desktop button,
-.desktop dialog {
+.desktop dialog,
+.desktop [popover] {
   -webkit-app-region: no-drag;
 }
 

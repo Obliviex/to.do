@@ -26,6 +26,15 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
+// A click on a reminder brings the app back.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then((pages) => {
+    const page = pages.find((p) => !new URL(p.url).pathname.startsWith('/about'))
+    return page ? page.focus() : self.clients.openWindow('/')
+  }))
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
